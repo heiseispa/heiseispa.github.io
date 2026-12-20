@@ -9,10 +9,14 @@ const OWNER_EMAIL = '';          // e.g. 'heiseispa@gmail.com'. Leave empty to s
 const TIMEZONE = 'Asia/Manila';
 const OPEN_HOUR = 12, CLOSE_HOUR = 23;
 const CAPACITY = { bed: 6, seat: 6, staff: 9 };
+// Staff names for the Staff dropdown, e.g. ['Ana', 'Joy', 'Mae']. Leave empty to type names freely.
+const STAFF_NAMES = [];
+const PAYMENT_TYPES = ['Cash', 'GCash'];
 // =====================================
 
 // Phone-first order: the first 4 columns fit on a phone screen.
-const HEADERS = ['Time', 'Name', 'Service', 'Status', 'Mobile', 'Length', 'Price', 'Note', 'Booked at', '_start', '_min', '_res'];
+const HEADERS = ['Time', 'Name', 'Service', 'Status', 'Staff', 'Payment', 'Mobile', 'Length', 'Price', 'Note', 'Booked at', '_start', '_min', '_res'];
+const C = { status: 4, staff: 5, pay: 6, price: 9, start: 12 }; // column numbers (A = 1)
 
 function doGet(e) {
   try {
@@ -44,9 +48,9 @@ function doPost(e) {
 
     const sh = dayTab(b.date);
     const now = Utilities.formatDate(new Date(), TIMEZONE, 'MMM d, h:mm a');
-    sh.appendRow([hm(start), name, clean(b.service, 200), 'Booked', "'" + phone, lenText(min), '₱' + Number(b.price || 0), clean(b.note, 300), now, start, min, res]);
+    sh.appendRow([hm(start), name, clean(b.service, 200), 'Booked', '', '', "'" + phone, lenText(min), Number(b.price || 0), clean(b.note, 300), now, start, min, res]);
     const last = sh.getLastRow();
-    if (last > 2) sh.getRange(2, 1, last - 1, HEADERS.length).sort({ column: 10, ascending: true });
+    if (last > 2) sh.getRange(2, 1, last - 1, HEADERS.length).sort({ column: C.start, ascending: true });
 
     if (OWNER_EMAIL) {
       MailApp.sendEmail(OWNER_EMAIL, 'New booking: ' + b.date + ' ' + hm(start) + ' – ' + name,
@@ -64,8 +68,8 @@ function readDay(date) {
   const sh = SpreadsheetApp.getActive().getSheetByName(tabName(date));
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, HEADERS.length).getValues()
-    .filter(r => String(r[3]).toLowerCase().indexOf('cancel') === -1 && r[9] !== '')
-    .map(r => ({ start: Number(r[9]), min: Number(r[10]), res: String(r[11]) }));
+    .filter(r => String(r[3]).toLowerCase().indexOf('cancel') === -1 && r[11] !== '')
+    .map(r => ({ start: Number(r[11]), min: Number(r[12]), res: String(r[13]) }));
 }
 
 /** Tab name like "2026-12-21 Mon". Creates a phone-friendly tab the first time. */
@@ -90,14 +94,18 @@ function formatTab(sh) {
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#1C1A18').setFontColor('#FBFAF7');
   sh.setFrozenRows(1); sh.setFrozenColumns(1);
   sh.setRowHeight(1, 34);
-  sh.getRange('A:I').setFontSize(13).setVerticalAlignment('middle').setWrap(true);
+  sh.getRange('A:K').setFontSize(13).setVerticalAlignment('middle').setWrap(true);
   sh.getRange('A:A').setFontWeight('bold');
-  [72, 110, 150, 100, 120, 70, 70, 170, 120].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+  [72, 110, 150, 100, 100, 90, 120, 70, 80, 170, 120].forEach((w, i) => sh.setColumnWidth(i + 1, w));
   sh.setRowHeights(2, 199, 44);
-  sh.hideColumns(10, 3);
+  sh.hideColumns(12, 3);
+  sh.getRange('I2:I500').setNumberFormat('₱#,##0');
   const status = SpreadsheetApp.newDataValidation().requireValueInList(['Booked', 'Arrived', 'Done', 'No-show', 'Cancelled'], true).build();
   sh.getRange('D2:D500').setDataValidation(status);
-  const r = sh.getRange('A2:I500'), f = t => SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(t).setRanges([r]);
+  sh.getRange('F2:F500').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(PAYMENT_TYPES, true).build());
+  if (STAFF_NAMES.length) sh.getRange('E2:E500').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STAFF_NAMES, true).setAllowInvalid(true).build());
+  else sh.getRange('E2:E500').clearDataValidations();
+  const r = sh.getRange('A2:K500'), f = t => SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(t).setRanges([r]);
   sh.setConditionalFormatRules([
     f('=$D2="Cancelled"').setBackground('#EEEEEE').setFontColor('#999999').setStrikethrough(true).build(),
     f('=$D2="No-show"').setBackground('#F6E3E3').build(),
@@ -114,17 +122,60 @@ function makeTodayTab() {
   ss.setActiveSheet(sh); ss.moveActiveSheet(1);
   sh.clear();
   sh.getRange('A1').setFormula('="Today · "&TEXT(TODAY(),"ddd, mmm d")').setFontSize(16).setFontWeight('bold');
-  sh.getRange('A2').setFormula('=IFERROR(QUERY(INDIRECT("\'"&TEXT(TODAY(),"yyyy-mm-dd")&" "&CHOOSE(WEEKDAY(TODAY()),"Sun","Mon","Tue","Wed","Thu","Fri","Sat")&"\'!A1:D"),"select * where B is not null",1),"No bookings yet today")');
+  sh.getRange('A2').setFormula('=IFERROR(QUERY(INDIRECT("\'"&TEXT(TODAY(),"yyyy-mm-dd")&" "&CHOOSE(WEEKDAY(TODAY()),"Sun","Mon","Tue","Wed","Thu","Fri","Sat")&"\'!A1:F"),"select * where B <> \'\'",1),"No bookings yet today")');
   sh.setFrozenRows(2);
-  sh.getRange('A:D').setFontSize(13).setVerticalAlignment('middle').setWrap(true);
-  [72, 110, 150, 100].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+  sh.getRange('A:F').setFontSize(13).setVerticalAlignment('middle').setWrap(true);
+  [72, 110, 150, 100, 100, 90].forEach((w, i) => sh.setColumnWidth(i + 1, w));
   sh.setRowHeights(1, 100, 40);
 }
 
 /** Re-apply the phone layout to every date tab, and refresh the Today tab. */
 function fixAllTabs() {
-  SpreadsheetApp.getActive().getSheets().forEach(sh => { if (/^\d{4}-\d{2}-\d{2}/.test(sh.getName())) formatTab(sh); });
+  SpreadsheetApp.getActive().getSheets().forEach(sh => {
+    if (!/^\d{4}-\d{2}-\d{2}/.test(sh.getName())) return;
+    if (sh.getRange(1, 5).getValue() !== 'Staff') {          // older layout: add Staff + Payment after Status
+      sh.insertColumnsAfter(4, 2);
+      const n = sh.getLastRow() - 1;
+      if (n > 0) {
+        const pr = sh.getRange(2, C.price, n, 1);
+        pr.setValues(pr.getValues().map(r => [Number(String(r[0]).replace(/[^0-9.]/g, '')) || 0]));
+      }
+    }
+    formatTab(sh);
+  });
   makeTodayTab();
+  makeOverviewTab();
+}
+
+/** "Overview" tab: earnings for one day (today by default), split Cash / GCash, and per staff. */
+function makeOverviewTab() {
+  const ss = SpreadsheetApp.getActive();
+  ss.setSpreadsheetTimeZone(TIMEZONE);
+  let sh = ss.getSheetByName('Overview') || ss.insertSheet('Overview', 0);
+  ss.setActiveSheet(sh); ss.moveActiveSheet(1);
+  sh.clear(); sh.clearConditionalFormatRules();
+  const T = '"\'"&TEXT($B$2,"yyyy-mm-dd")&" "&CHOOSE(WEEKDAY($B$2),"Sun","Mon","Tue","Wed","Thu","Fri","Sat")&"\'!"';
+  const col = c => 'INDIRECT(' + T + '&"' + c + '2:' + c + '")';
+  const sumPay = t => '=IFERROR(SUMIFS(' + col('I') + ',' + col('F') + ',"' + t + '"),0)';
+  sh.getRange('A1').setValue('Overview').setFontSize(18).setFontWeight('bold');
+  sh.getRange('A2:B2').setValues([['Day', '']]);
+  sh.getRange('B2').setFormula('=TODAY()').setNumberFormat('ddd, mmm d, yyyy').setBackground('#FFF4D6');
+  sh.getRange('C2').setValue('← type another date to see that day').setFontColor('#888888');
+  sh.getRange('A4:B9').setValues([['Total earned', ''], ['Cash', ''], ['GCash', ''], ['Customers paid', ''], ['Not paid yet', ''], ['Cancelled / No-show', '']]);
+  sh.getRange('B4').setFormula('=B5+B6');
+  sh.getRange('B5').setFormula(sumPay('Cash'));
+  sh.getRange('B6').setFormula(sumPay('GCash'));
+  sh.getRange('B7').setFormula('=IFERROR(COUNTIF(' + col('F') + ',"?*"),0)');
+  sh.getRange('B8').setFormula('=IFERROR(COUNTIFS(' + col('B') + ',"?*",' + col('F') + ',"",' + col('D') + ',"<>Cancelled",' + col('D') + ',"<>No-show"),0)');
+  sh.getRange('B9').setFormula('=IFERROR(COUNTIF(' + col('D') + ',"Cancelled")+COUNTIF(' + col('D') + ',"No-show"),0)');
+  sh.getRange('B4:B6').setNumberFormat('₱#,##0');
+  sh.getRange('A4:B4').setFontWeight('bold').setFontSize(16);
+  sh.getRange('A11').setValue('By staff').setFontSize(15).setFontWeight('bold');
+  sh.getRange('A12').setFormula('=IFERROR(QUERY(INDIRECT(' + T + '&"A1:I"),"select E, count(B), sum(I) where F <> \'\' and E <> \'\' group by E label E \'Staff\', count(B) \'Customers\', sum(I) \'Earned\'",1),"No paid bookings with a staff name yet")');
+  sh.getRange('C13:C40').setNumberFormat('₱#,##0');
+  sh.getRange('A:C').setFontSize(13).setVerticalAlignment('middle');
+  sh.setColumnWidth(1, 160); sh.setColumnWidth(2, 140); sh.setColumnWidth(3, 120);
+  sh.setRowHeights(1, 40, 36);
 }
 
 function hm(mins) { const h = Math.floor(mins / 60), m = mins % 60; return (h % 12 || 12) + ':' + ('0' + m).slice(-2) + ' ' + (h < 12 ? 'AM' : 'PM'); }
@@ -133,4 +184,4 @@ function clean(v, n) { return String(v || '').replace(/^[=+\-@]+/, '').trim().sl
 function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /** Run this once from the editor to allow email and sheet access. */
-function setup() { SpreadsheetApp.getActive(); if (OWNER_EMAIL) MailApp.getRemainingDailyQuota(); makeTodayTab(); }
+function setup() { SpreadsheetApp.getActive(); if (OWNER_EMAIL) MailApp.getRemainingDailyQuota(); makeTodayTab(); makeOverviewTab(); }

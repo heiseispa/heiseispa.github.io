@@ -62,7 +62,8 @@ nav.toc a{display:block;padding:6px 0}
 <li>Open <b>Heisei Bookings</b>.</li>
 <li>Tabs are at the bottom of the screen:
 <ul>
-<li><b>Today</b> (first tab): today's bookings at a glance. Read-only.</li>
+<li><b>Overview</b> (first tab): today's earnings: total, Cash, GCash, and per staff. Read-only.</li>
+<li><b>Today</b>: today's bookings at a glance. Read-only.</li>
 <li><b>Date tabs</b> like <b>2026-12-21 Mon</b>: one tab per day, made automatically when the first booking for that day comes in. <b>Update bookings here.</b></li>
 </ul></li>
 </ol>
@@ -76,9 +77,11 @@ nav.toc a{display:block;padding:6px 0}
 <tr><td><b>Name</b></td><td>Customer's name</td></tr>
 <tr><td><b>Service</b></td><td>What they booked, add-ons joined with +. "(1 hr)" means the 1 hour ₱499 version.</td></tr>
 <tr><td><b>Status</b></td><td>Where the visit is at (see next section)</td></tr>
+<tr><td><b>Staff</b></td><td>Who did the service. Fill it in when the service starts.</td></tr>
+<tr><td><b>Payment</b></td><td><b>Cash</b> or <b>GCash</b>. Fill it in when the customer pays.</td></tr>
 <tr><td><b>Mobile</b></td><td>Call or text this number to confirm or follow up</td></tr>
 <tr><td><b>Length</b></td><td>Total time, add-ons included</td></tr>
-<tr><td><b>Price</b></td><td>Total price, add-ons included</td></tr>
+<tr><td><b>Price</b></td><td>Total price, add-ons included. If the customer paid a different amount (discount, extra add-on), change it here.</td></tr>
 <tr><td><b>Note</b></td><td>Anything the customer wrote (allergies, requests)</td></tr>
 <tr><td><b>Booked at</b></td><td>When they made the booking</td></tr>
 </table>
@@ -92,6 +95,8 @@ nav.toc a{display:block;padding:6px 0}
 <tr><td><span class="sw" style="background:#F6E3E3"></span><b>No-show</b></td><td>Didn't come</td></tr>
 <tr><td><span class="sw" style="background:#EEEEEE"></span><b>Cancelled</b></td><td>Gray and crossed out. <b>The time opens up again on the website right away.</b></td></tr>
 </table>
+
+<div class="box"><b>After every customer:</b> set <b>Staff</b>, <b>Payment</b> and Status <b>Done</b>. The Overview tab only counts bookings with a Payment filled in, so a missing Payment means missing money in the day's total.</div>
 
 <h2 id="walkins">5. Walk-ins and phone bookings</h2>
 <div class="box warn"><b>Always book walk-ins and phone bookings through the website</b>, not by typing in the sheet. A row typed by hand does not block the time, so the website could give that bed away twice.</div>
@@ -125,6 +130,7 @@ nav.toc a{display:block;padding:6px 0}
 <tr><td>Website says it couldn't load times</td><td>Check the internet connection and try again. If it keeps happening, take bookings by phone and tell the owner.</td></tr>
 <tr><td>A customer says they booked but you can't find it</td><td>Check the tab for the date they booked (not Today). Search their name with the search icon.</td></tr>
 <tr><td>Two customers for one bed</td><td>Someone was probably typed in by hand. Call one customer to move them, and remind staff of section 5.</td></tr>
+<tr><td>Overview total looks too low</td><td>Look for rows on today's tab with no Payment filled in.</td></tr>
 <tr><td>Anything else</td><td>Tell the owner. Call <b>0966 283 8949</b>.</td></tr>
 </table>
 <p class="muted" style="margin-top:40px">Heisei Japanese Spa · Open 12 PM to 11 PM</p>
