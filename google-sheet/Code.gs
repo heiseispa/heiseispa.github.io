@@ -36,8 +36,8 @@ function doPost(e) {
 
     // capacity check
     const u = {};
-    readDay(b.date).forEach(x => { for (let t = x.start; t < x.start + x.min; t += 30) { const k = u[t] || (u[t] = { bed: 0, seat: 0, staff: 0 }); k[x.res]++; k.staff++; } });
-    for (let t = start; t < start + min; t += 30) {
+    readDay(b.date).forEach(x => { for (let t = x.start; t < x.start + x.min; t += 10) { const k = u[t] || (u[t] = { bed: 0, seat: 0, staff: 0 }); k[x.res]++; k.staff++; } });
+    for (let t = start; t < start + min; t += 10) {
       const k = u[t] || { bed: 0, seat: 0, staff: 0 };
       if (k[res] >= CAPACITY[res] || k.staff >= CAPACITY.staff) return json({ ok: false, error: 'full' });
     }

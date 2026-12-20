@@ -348,11 +348,11 @@ function dateLabel(key) { const [y,m,d] = key.split('-').map(Number); const dt =
 /* availability: counts each 30-minute block against beds, seats and staff */
 function usage(bookings) {
   const u = {};
-  bookings.forEach(b => { for (let t = b.start; t < b.start + b.min; t += 30) { const k = u[t] || (u[t] = { bed:0, seat:0, staff:0 }); k[b.res]++; k.staff++; } });
+  bookings.forEach(b => { for (let t = b.start; t < b.start + b.min; t += 10) { const k = u[t] || (u[t] = { bed:0, seat:0, staff:0 }); k[b.res]++; k.staff++; } });
   return u;
 }
 function fits(u, start, min, res) {
-  for (let t = start; t < start + min; t += 30) { const k = u[t] || { bed:0, seat:0, staff:0 }; if (k[res] >= CAPACITY[res] || k.staff >= CAPACITY.staff) return false; }
+  for (let t = start; t < start + min; t += 10) { const k = u[t] || { bed:0, seat:0, staff:0 }; if (k[res] >= CAPACITY[res] || k.staff >= CAPACITY.staff) return false; }
   return true;
 }
 async function fetchBookings(date) {
@@ -366,17 +366,49 @@ async function loadTimes() {
   try { bookings = await fetchBookings(date); }
   catch (e) { if (step === 3 && B.date === date) $('#step .loading').textContent = 'We could not load times. Please check your connection, or call 0966 283 8949.'; return; }
   if (step !== 3 || B.date !== date) return;
-  const u = usage(bookings), min = chosenMin(), res = chosenRes();
+  B.slots = openStarts(bookings, date);
+  if (B.time !== null && !B.slots.includes(B.time)) B.time = null;
+  B.hour = B.time !== null ? Math.floor(B.time / 60) : null;
+  renderTimes();
+}
+const MINUTE_STEP = 10; // customers can pick :00, :10, :20 …
+function openStarts(bookings, date) {
+  const u = usage(bookings), min = chosenMin(), res = chosenRes(), out = [];
   const now = new Date(), isToday = date === ymd(now), nowMin = now.getHours() * 60 + now.getMinutes() + 30;
-  let html = '', any = false;
-  for (let t = OPEN_HOUR * 60; t + min <= CLOSE_HOUR * 60; t += 60) {
+  for (let t = OPEN_HOUR * 60; t + min <= CLOSE_HOUR * 60; t += MINUTE_STEP) {
     if (isToday && t < nowMin) continue;
-    const ok = fits(u, t, min, res); any = any || ok;
-    html += ok ? `<button class="opt" data-time="${t}" aria-pressed="${B.time === t}">${hm(t)}</button>` : `<button class="opt" disabled>${hm(t)} · Full</button>`;
+    if (fits(u, t, min, res)) out.push(t);
   }
-  $('#step').innerHTML = `<div class="step"><h1>Pick a time</h1><p class="sub">${dateLabel(date)}</p>` +
-    (html ? `<div class="times">${html}</div>` : '') + (!any ? `<p class="muted">No open times left on this day. Please pick another day, or call 0966 283 8949.</p>` : '') + `</div>`;
-  document.querySelectorAll('[data-time]').forEach(b => b.onclick = () => { B.time = Number(b.dataset.time); document.querySelectorAll('[data-time]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#next').disabled = false; });
+  return out;
+}
+const hourLabel = h => (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM');
+function renderTimes() {
+  const slots = B.slots, hours = [];
+  for (let h = OPEN_HOUR; h < CLOSE_HOUR; h++) {
+    if (h * 60 + chosenMin() > CLOSE_HOUR * 60 && !slots.some(t => Math.floor(t / 60) === h)) continue;
+    hours.push({ h, open: slots.some(t => Math.floor(t / 60) === h) });
+  }
+  const any = slots.length > 0;
+  let html = `<div class="step"><h1>Pick a time</h1><p class="sub">${dateLabel(B.date)}</p>`;
+  if (any) {
+    html += `<p style="margin:0 0 8px">Hour</p><div class="times" style="grid-template-columns:repeat(3,minmax(0,1fr))">` +
+      hours.map(x => x.open ? `<button class="opt" data-hour="${x.h}" aria-pressed="${B.hour === x.h}">${hourLabel(x.h)}</button>`
+                            : `<button class="opt" disabled>${hourLabel(x.h)} · Full</button>`).join('') + `</div>`;
+    if (B.hour !== null) {
+      html += `<p style="margin:18px 0 8px">Minutes</p><div class="times" style="grid-template-columns:repeat(3,minmax(0,1fr))">`;
+      for (let m = 0; m < 60; m += MINUTE_STEP) {
+        const t = B.hour * 60 + m;
+        html += slots.includes(t) ? `<button class="opt" data-time="${t}" aria-pressed="${B.time === t}">${hm(t)}</button>` : `<button class="opt" disabled>${hm(t)}</button>`;
+      }
+      html += `</div>`;
+    }
+  } else html += `<p class="muted">No open times left on this day. Please pick another day, or call 0966 283 8949.</p>`;
+  $('#step').innerHTML = html + `</div>`;
+  document.querySelectorAll('[data-hour]').forEach(b => b.onclick = () => {
+    B.hour = Number(b.dataset.hour); const first = slots.find(t => Math.floor(t / 60) === B.hour);
+    B.time = first; renderTimes(); const mm = document.querySelectorAll('[data-time]'); if (mm.length) mm[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+  document.querySelectorAll('[data-time]').forEach(b => b.onclick = () => { B.time = Number(b.dataset.time); renderTimes(); });
   $('#next').disabled = B.time === null;
 }
 
