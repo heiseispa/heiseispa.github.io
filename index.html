@@ -82,6 +82,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0}
 .lenbox{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .lenbox .opts{flex-direction:row}
 .lenbox .opt{justify-content:center;flex-direction:column;gap:0;text-align:center}
+.lenbox .opt.add{flex-direction:row;justify-content:space-between;text-align:left;gap:10px}
 label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;margin-bottom:16px}
 label.f input,label.f textarea{min-height:50px;padding:10px 2px;border:none;border-bottom:1px solid var(--ink);background:transparent;font:inherit;font-size:16px;border-radius:0;color:var(--ink)}
 label.f textarea{min-height:70px;resize:vertical}
@@ -225,7 +226,7 @@ const GROUPS = [
   { id:'nbuff', name:'Nail Buff and Shine', desc:'', min:60, price:180, res:'seat' },
   { id:'ngel', name:'Gel Polish Application', desc:'', min:60, price:350, res:'seat' },
   { id:'nrem', name:'Gel Polish Removal', desc:'', min:60, price:300, res:'seat' } ]},
- { name: 'Add-ons & waxing', items: [
+ { name: 'Add-ons & waxing', addon: true, items: [
   { id:'ear', name:'Ear Candling only', desc:'', min:30, price:200, res:'bed' },
   { id:'hair', name:'Hair Spa only', desc:'', min:30, price:200, res:'bed' },
   { id:'scrub', name:'Body Scrub only', desc:'', min:30, price:300, res:'bed' },
@@ -269,13 +270,22 @@ $('#svc-list').innerHTML = GROUPS.map(g => `<div class="group"><h2>${esc(g.name)
   <button class="btn ghost" data-book="${s.id}">Book</button></div>`).join('') + '</div>').join('');
 
 /* ---------- booking ---------- */
+const ADDON_IDS = new Set(GROUPS.filter(g => g.addon).flatMap(g => g.items.map(s => s.id)));
 function startBooking(id) {
-  B = { svc: id ? ALL.find(s => s.id === id) : null, short: false, date: null, time: null, name: '', phone: '', note: '' };
-  step = B.svc && !B.svc.short ? 2 : 1;
+  const picked = id ? ALL.find(s => s.id === id) : null;
+  const isAddon = picked && ADDON_IDS.has(picked.id);
+  B = { svc: isAddon ? null : picked, addons: isAddon ? [picked.id] : [], short: false, date: null, time: null, name: '', phone: '', note: '' };
+  step = 1; // always show step 1 so customers can add extras
   show('book'); renderStep();
 }
-function chosenMin() { return B.short ? 60 : B.svc.min; }
-function chosenPrice() { return B.short ? 499 : B.svc.price; }
+const addonList = () => B.addons.map(a => ALL.find(s => s.id === a));
+function chosenMin() { return (B.svc ? (B.short ? 60 : B.svc.min) : 0) + addonList().reduce((t, a) => t + a.min, 0); }
+function chosenPrice() { return (B.svc ? (B.short ? 499 : B.svc.price) : 0) + addonList().reduce((t, a) => t + a.price, 0); }
+function chosenRes() { return B.svc ? B.svc.res : 'bed'; }
+function chosenName() {
+  const parts = []; if (B.svc) parts.push(B.svc.name + (B.short ? ' (1 hr)' : ''));
+  return parts.concat(addonList().map(a => a.name)).join(' + ');
+}
 function setErr(t) { $('#err').textContent = t || ''; }
 
 function renderStep() {
@@ -284,15 +294,28 @@ function renderStep() {
   $('#next').textContent = step === 4 ? 'Confirm booking' : 'Next';
   const el = $('#step');
   if (step === 1) {
-    el.innerHTML = `<div class="step"><h1>What would help today?</h1><p class="sub">Choose one service.</p><div class="opts">` +
-      GROUPS.map(g => `<p class="opt-group">${esc(g.name)}</p>` + g.items.map(s =>
-        `<button class="opt" data-svc="${s.id}" aria-pressed="${B.svc && B.svc.id === s.id}"><span>${esc(s.name)}</span><small>${len(s.min)} · ${peso(s.price)}</small></button>`).join('')).join('') +
-      `</div>` + (B.svc && B.svc.short ? `<div class="lenbox"><p style="margin:0 0 10px">How long?</p><div class="opts">
+    const mainGroups = GROUPS.filter(g => !g.addon), addGroups = GROUPS.filter(g => g.addon);
+    el.innerHTML = `<div class="step"><h1>What would help today?</h1><p class="sub">Choose a service, then add extras if you like.</p><div class="opts">` +
+      mainGroups.map(g => `<p class="opt-group">${esc(g.name)}</p>` + g.items.map(s =>
+        `<button class="opt" data-svc="${s.id}" aria-pressed="${!!B.svc && B.svc.id === s.id}"><span>${esc(s.name)}</span><small>${len(s.min)} · ${peso(s.price)}</small></button>`).join('')).join('') +
+      `</div>` + (B.svc && B.svc.short ? `<div class="lenbox"><p style="margin:0 0 10px">How long for ${esc(B.svc.name)}?</p><div class="opts">
         <button class="opt" data-len="full" aria-pressed="${!B.short}"><span>${len(B.svc.min)}</span><small>${peso(B.svc.price)}</small></button>
-        <button class="opt" data-len="short" aria-pressed="${B.short}"><span>1 hr</span><small>₱499</small></button></div></div>` : '') + `</div>`;
-    el.querySelectorAll('[data-svc]').forEach(b => b.onclick = () => { B.svc = ALL.find(s => s.id === b.dataset.svc); B.short = false; B.time = null; renderStep(); if (B.svc.short) $('.lenbox').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
-    el.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { B.short = b.dataset.len === 'short'; B.time = null; renderStep(); $('.lenbox').scrollIntoView({ block: 'center' }); });
-    $('#next').disabled = !B.svc;
+        <button class="opt" data-len="short" aria-pressed="${B.short}"><span>1 hr</span><small>₱499</small></button></div></div>` : '') +
+      `<div class="lenbox"><p style="margin:0">Add-ons <span class="muted">(optional, pick any)</span></p><div class="opts" style="flex-direction:column">` +
+      addGroups.flatMap(g => g.items).map(s =>
+        `<button class="opt add" data-add="${s.id}" aria-pressed="${B.addons.includes(s.id)}"><span>${B.addons.includes(s.id) ? '✓ ' : '+ '}${esc(s.name)}</span><small>${len(s.min)} · ${peso(s.price)}</small></button>`).join('') +
+      `</div></div>` +
+      (B.svc || B.addons.length ? `<div class="summary" style="margin:18px 0 0"><span class="muted" style="font-size:14px">Your visit</span><strong>${esc(chosenName())}</strong><span>${len(chosenMin())} · ${peso(chosenPrice())}</span></div>` : '') + `</div>`;
+    el.querySelectorAll('[data-svc]').forEach(b => b.onclick = () => {
+      const s = ALL.find(x => x.id === b.dataset.svc);
+      B.svc = B.svc && B.svc.id === s.id ? null : s; B.short = false; B.time = null; renderStep();
+      const lb = B.svc && B.svc.short && document.querySelector('.lenbox'); if (lb) lb.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+    el.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { B.short = b.dataset.len === 'short'; B.time = null; renderStep(); });
+    el.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+      const id = b.dataset.add; B.addons = B.addons.includes(id) ? B.addons.filter(x => x !== id) : B.addons.concat(id); B.time = null; renderStep();
+    });
+    $('#next').disabled = !(B.svc || B.addons.length);
   }
   if (step === 2) {
     const now = new Date(); let html = '';
@@ -301,7 +324,7 @@ function renderStep() {
       const top = i === 0 ? 'Today' : i === 1 ? 'Tmrw' : DN[d.getDay()];
       html += `<button class="opt" data-date="${key}" aria-pressed="${B.date === key}"><span>${top}</span><b>${d.getDate()}</b><span>${MN[d.getMonth()]}</span></button>`;
     }
-    el.innerHTML = `<div class="step"><h1>Pick a day</h1><p class="sub">${esc(B.svc.name)} · ${len(chosenMin())}</p><div class="days">${html}</div></div>`;
+    el.innerHTML = `<div class="step"><h1>Pick a day</h1><p class="sub">${esc(chosenName())} · ${len(chosenMin())}</p><div class="days">${html}</div></div>`;
     el.querySelectorAll('[data-date]').forEach(b => b.onclick = () => { B.date = b.dataset.date; B.time = null; renderStep(); });
     $('#next').disabled = !B.date;
   }
@@ -312,7 +335,7 @@ function renderStep() {
   }
   if (step === 4) {
     el.innerHTML = `<div class="step"><h1>Almost done</h1><p class="sub">We'll use these to confirm your visit.</p>
-      <div class="summary"><strong>${esc(B.svc.name)}</strong><span class="muted">${len(chosenMin())} · ${peso(chosenPrice())}</span><span>${dateLabel(B.date)} at ${hm(B.time)}</span></div>
+      <div class="summary"><strong>${esc(chosenName())}</strong><span class="muted">${len(chosenMin())} · ${peso(chosenPrice())}</span><span>${dateLabel(B.date)} at ${hm(B.time)}</span></div>
       <label class="f">Your name<input id="f-name" type="text" autocomplete="name" value="${esc(B.name)}" required></label>
       <label class="f">Mobile number<input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XX XXX XXXX" value="${esc(B.phone)}" required></label>
       <label class="f">Anything we should know? (optional)<textarea id="f-note" rows="2">${esc(B.note)}</textarea></label></div>`;
@@ -343,7 +366,7 @@ async function loadTimes() {
   try { bookings = await fetchBookings(date); }
   catch (e) { if (step === 3 && B.date === date) $('#step .loading').textContent = 'We could not load times. Please check your connection, or call 0966 283 8949.'; return; }
   if (step !== 3 || B.date !== date) return;
-  const u = usage(bookings), min = chosenMin(), res = B.svc.res;
+  const u = usage(bookings), min = chosenMin(), res = chosenRes();
   const now = new Date(), isToday = date === ymd(now), nowMin = now.getHours() * 60 + now.getMinutes() + 30;
   let html = '', any = false;
   for (let t = OPEN_HOUR * 60; t + min <= CLOSE_HOUR * 60; t += 60) {
@@ -364,8 +387,8 @@ $('#next').onclick = async () => {
   if (B.name.trim().length < 2) return setErr('Please enter your name.');
   if (!/^(09\d{9}|\+639\d{9})$/.test(phone)) return setErr('Please enter a mobile number like 0917 123 4567.');
   const btn = $('#next'); btn.disabled = true; btn.textContent = 'Booking…';
-  const payload = { action: 'book', date: B.date, start: B.time, min: chosenMin(), res: B.svc.res,
-    service: B.svc.name + (B.short ? ' (1 hr)' : ''), price: chosenPrice(), name: B.name.trim(), phone, note: B.note.trim() };
+  const payload = { action: 'book', date: B.date, start: B.time, min: chosenMin(), res: chosenRes(),
+    service: chosenName(), price: chosenPrice(), name: B.name.trim(), phone, note: B.note.trim() };
   try {
     if (BOOKING_URL) {
       const r = await fetch(BOOKING_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });

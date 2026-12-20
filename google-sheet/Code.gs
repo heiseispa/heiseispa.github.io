@@ -30,7 +30,7 @@ function doPost(e) {
     const start = Number(b.start), min = Number(b.min), res = String(b.res);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date)) return json({ ok: false, error: 'bad date' });
     if (!(res in CAPACITY) || res === 'staff') return json({ ok: false, error: 'bad service' });
-    if (!(min >= 30 && min <= 180) || start < OPEN_HOUR * 60 || start + min > CLOSE_HOUR * 60) return json({ ok: false, error: 'bad time' });
+    if (!(min >= 30 && min <= 360) || start < OPEN_HOUR * 60 || start + min > CLOSE_HOUR * 60) return json({ ok: false, error: 'bad time' });
     const name = clean(b.name, 60), phone = String(b.phone || '').replace(/[^0-9+]/g, '').slice(0, 20);
     if (name.length < 2 || !/^(09\d{9}|\+639\d{9})$/.test(phone)) return json({ ok: false, error: 'bad contact' });
 
@@ -44,13 +44,13 @@ function doPost(e) {
 
     const sh = dayTab(b.date);
     const now = Utilities.formatDate(new Date(), TIMEZONE, 'MMM d, h:mm a');
-    sh.appendRow([hm(start), name, clean(b.service, 80), 'Booked', "'" + phone, lenText(min), '₱' + Number(b.price || 0), clean(b.note, 300), now, start, min, res]);
+    sh.appendRow([hm(start), name, clean(b.service, 200), 'Booked', "'" + phone, lenText(min), '₱' + Number(b.price || 0), clean(b.note, 300), now, start, min, res]);
     const last = sh.getLastRow();
     if (last > 2) sh.getRange(2, 1, last - 1, HEADERS.length).sort({ column: 10, ascending: true });
 
     if (OWNER_EMAIL) {
       MailApp.sendEmail(OWNER_EMAIL, 'New booking: ' + b.date + ' ' + hm(start) + ' – ' + name,
-        clean(b.service, 80) + ' (' + lenText(min) + ')\n' + b.date + ' at ' + hm(start) + '\n' + name + ' · ' + phone + (b.note ? '\nNote: ' + clean(b.note, 300) : '') +
+        clean(b.service, 200) + ' (' + lenText(min) + ')\n' + b.date + ' at ' + hm(start) + '\n' + name + ' · ' + phone + (b.note ? '\nNote: ' + clean(b.note, 300) : '') +
         '\n\nOpen the sheet: ' + SpreadsheetApp.getActive().getUrl());
     }
     return json({ ok: true });
