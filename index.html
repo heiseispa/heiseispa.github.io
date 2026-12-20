@@ -35,7 +35,14 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0}
 .eyebrow{font-family:var(--serif);font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--sakura);margin:6px 0}
 .hero h1{font-size:30px;line-height:1.3}
-.photo{width:100%;aspect-ratio:4/3;background:var(--soft) center/cover no-repeat;margin-top:22px}
+.slides{position:relative;width:100%;aspect-ratio:4/3;margin-top:22px;overflow:hidden;background:var(--soft)}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.slides img.on{opacity:1}
+.slide-dots{display:flex;justify-content:center;gap:4px;margin-top:4px}
+.slide-dots button{width:32px;height:32px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.slide-dots button::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--line)}
+.slide-dots button[aria-current=true]::after{background:var(--ink)}
+@media (prefers-reduced-motion:reduce){.slides img{transition:none}}
 .section{padding:30px 0 0;display:flex;flex-direction:column;gap:12px}
 .section h2{font-size:22px}
 .feature{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;display:flex;flex-direction:column;gap:8px}
@@ -113,8 +120,8 @@ footer{padding:40px 0 10px;font-size:13px;color:var(--muted);text-align:center}
     <h1>Tranquil living,<br>balanced wellness.</h1>
     <p class="muted" style="margin:0">Slow down for an hour. We'll take care of the rest.</p>
     <button class="btn" data-book="">Book a visit</button>
-    <!-- To add a photo: put spa.jpg next to this file and change the line below to style="background-image:url(spa.jpg)" -->
-    <div class="photo" role="img" aria-label="Inside Heisei Japanese Spa"></div>
+    <div class="slides" id="slides" aria-roledescription="carousel" aria-label="Photos of Heisei Japanese Spa"></div>
+    <div class="slide-dots" id="dots"></div>
   </div>
   <div class="section">
     <div class="feature">
@@ -182,6 +189,14 @@ const BOOKING_URL = 'https://script.google.com/macros/s/AKfycbxytMGe5E0kotkWjwTS
 const OPEN_HOUR = 12, CLOSE_HOUR = 23;   // 12 PM to 11 PM
 const DAYS_AHEAD = 14;                    // how many days customers can book ahead
 const CAPACITY = { bed: 6, seat: 6, staff: 9 }; // massage beds, foot spa seats, staff on duty
+
+// Home page slideshow. To add a photo: put it in the photos folder and add a line here.
+const PHOTOS = [
+  { src: 'photos/sign.jpg', alt: 'The Heisei Japanese Spa sign on the reception wall', pos: 'right center' },
+  { src: 'photos/lounge.jpg', alt: 'The calm waiting lounge with wooden chairs and shoji doors', pos: 'center 60%' },
+  { src: 'photos/storefront.jpg', alt: 'The Heisei Japanese Spa storefront sign at dusk', pos: 'center 55%' }
+];
+const SLIDE_SECONDS = 4.5;
 
 // res: 'bed' = massage bed, 'seat' = foot spa / nail seat. min = minutes.
 // short: true means the "1 hour for ₱499" option is offered.
@@ -364,6 +379,25 @@ $('#next').onclick = async () => {
   }
 };
 if (!BOOKING_URL) $('#demo').hidden = false;
+
+/* ---------- slideshow ---------- */
+(function () {
+  const box = $('#slides'), dots = $('#dots'); let i = 0, timer = null;
+  box.innerHTML = PHOTOS.map((p, k) => `<img src="${p.src}" alt="${esc(p.alt)}" style="object-position:${p.pos || 'center'}" ${k ? 'loading="lazy"' : ''} class="${k ? '' : 'on'}">`).join('');
+  dots.innerHTML = PHOTOS.length > 1 ? PHOTOS.map((p, k) => `<button aria-label="Show photo ${k + 1}" aria-current="${k === 0}"></button>`).join('') : '';
+  const imgs = box.querySelectorAll('img'), btns = dots.querySelectorAll('button');
+  function go(n) { i = (n + PHOTOS.length) % PHOTOS.length; imgs.forEach((im, k) => im.classList.toggle('on', k === i)); btns.forEach((b, k) => b.setAttribute('aria-current', k === i)); }
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  function start() { stop(); if (!still.matches && PHOTOS.length > 1 && !document.hidden) timer = setInterval(() => go(i + 1), SLIDE_SECONDS * 1000); }
+  function stop() { clearInterval(timer); timer = null; }
+  btns.forEach((b, k) => b.onclick = () => { go(k); start(); });
+  let x0 = null;
+  box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { go(i + (dx < 0 ? 1 : -1)); start(); } x0 = null; });
+  document.addEventListener('visibilitychange', start);
+  still.addEventListener('change', start);
+  start();
+})();
 </script>
 </body>
 </html>
