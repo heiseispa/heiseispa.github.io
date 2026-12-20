@@ -21,9 +21,16 @@ Do this on a computer if you can. The Google script editor is hard to use on a p
 4. Click **Deploy** and copy the **Web app URL** (it ends in `/exec`).
 5. Send that URL to Claude in the project thread. Claude puts it into the website.
 
+## Updating the script later (keeps the same website link)
+1. In the sheet, open **Extensions > Apps Script**, select all, delete, and paste the new `Code.gs`. Put your email back in `OWNER_EMAIL`, then save.
+2. Choose **fixAllTabs** in the function menu and click **Run**.
+3. Click **Deploy > Manage deployments**, tap the pencil, set **Version: New version**, and click **Deploy**. The link stays the same.
+
 ## How the sheet works
+- The **Today** tab, first in the list, always shows today's bookings: time, name, service and status.
 - Each date gets its own tab, like **2026-12-21 Mon**, made the first time someone books that day. Tabs stay in date order.
-- Rows are sorted by time. Time is frozen on the left, so it's easy to scroll on a phone with the Google Sheets app.
+- Rows are sorted by time. On a phone you see **Time, Name, Service, Status** without scrolling. Swipe left for mobile number, price and notes.
+- Tap a Status cell to pick from the list. Rows change color: pink = Arrived, green = Done, red = No-show, gray and crossed out = Cancelled.
 - Change **Status** to Arrived, Done, No-show or Cancelled. A **Cancelled** booking frees its time slot on the website right away.
 - To add a phone or walk-in booking so the website knows that slot is taken, it's easiest to book it through the website yourself.
 
