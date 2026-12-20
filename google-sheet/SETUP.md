@@ -29,7 +29,6 @@ Do this on a computer if you can. The Google script editor is hard to use on a p
 ## How the sheet works
 - The **Overview** tab, first in the list, shows the day's earnings: total, Cash, GCash, how many paid, and earnings per staff. It shows today; type another date in the yellow cell to see that day.
 - Staff fill in **Staff** and **Payment** (Cash / GCash) on each row. To get a dropdown of staff names, put them in `STAFF_NAMES` at the top of the script.
-- The **Today** tab always shows today's bookings: time, name, service and status.
 - Each date gets its own tab, like **2026-12-21 Mon**, made the first time someone books that day. Tabs stay in date order.
 - Rows are sorted by time. On a phone you see **Time, Name, Service, Status** without scrolling. Swipe left for mobile number, price and notes.
 - Tap a Status cell to pick from the list. Rows change color: pink = Arrived, green = Done, red = No-show, gray and crossed out = Cancelled.
