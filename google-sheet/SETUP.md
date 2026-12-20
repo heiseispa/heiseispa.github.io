@@ -35,6 +35,11 @@ Do this on a computer if you can. The Google script editor is hard to use on a p
 - Change **Status** to Arrived, Done, No-show or Cancelled. A **Cancelled** booking frees its time slot on the website right away.
 - To add a phone or walk-in booking so the website knows that slot is taken, it's easiest to book it through the website yourself.
 
+## Staff page
+- Staff use **heiseispa.github.io/desk.html** on their phones: see each day's bookings, tap to set Status, Staff and Payment, add walk-ins, and see the day's Cash / GCash totals.
+- Set a PIN in `STAFF_PIN` at the top of the script (for example `'4821'`) and redeploy. Staff enter it once per phone. After 10 wrong PINs the page locks for 10 minutes.
+- To change the PIN, edit `STAFF_PIN` and redeploy (New version). Every phone then has to enter the new PIN.
+
 ## Logbook (automatic archive)
 - Every night around 3 AM, day tabs older than 3 days move into a monthly **Log** tab (like **Log 2026-12**), one row per customer with the date added. The day's totals go onto one line of the **Daily totals** tab. Then the day tab is removed, so the tab bar stays short. Nothing is lost.
 - The nightly job is switched on when you run **fixAllTabs** (or **setup**). To archive right away, run **archiveOldDays**.

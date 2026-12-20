@@ -12,11 +12,12 @@ const CAPACITY = { bed: 6, seat: 6, staff: 9 };
 // Staff names for the Staff dropdown, e.g. ['Ana', 'Joy', 'Mae']. Leave empty to type names freely.
 const STAFF_NAMES = [];
 const PAYMENT_TYPES = ['Cash', 'GCash'];
+const STAFF_PIN = '';  // PIN for the staff page (heiseispa.github.io/desk.html), e.g. '4821'. Empty = staff page is off.
 const KEEP_DAYS = 3;   // day tabs older than this many days are moved into the logbook every night
 // =====================================
 
 // Phone-first order: the first 4 columns fit on a phone screen.
-const HEADERS = ['Time', 'Name', 'Service', 'Status', 'Staff', 'Payment', 'Mobile', 'Length', 'Price', 'Note', 'Booked at', '_start', '_min', '_res'];
+const HEADERS = ['Time', 'Name', 'Service', 'Status', 'Staff', 'Payment', 'Mobile', 'Length', 'Price', 'Note', 'Booked at', '_start', '_min', '_res', '_id'];
 const C = { status: 4, staff: 5, pay: 6, price: 9, start: 12 }; // column numbers (A = 1)
 
 function doGet(e) {
@@ -32,6 +33,13 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const b = JSON.parse(e.postData.contents);
+    const staff = pinOk(b.pin);
+    if (b.action === 'list' || b.action === 'update' || b.action === 'config') {
+      if (!staff) return json({ ok: false, error: 'pin' });
+      if (b.action === 'config') return json({ ok: true, staff: STAFF_NAMES, payments: PAYMENT_TYPES });
+      if (b.action === 'list') return json({ ok: true, rows: listDay(String(b.date)) });
+      return json(updateRow(String(b.date), String(b.id), b.fields || {}));
+    }
     const start = Number(b.start);
     const guests = Math.max(1, Math.min(4, Number(b.guests) || 1));
     // time blocks for one person: [{ res, off, min }] (older website versions send just min + res)
@@ -42,13 +50,14 @@ function doPost(e) {
     if (segs.some(x => !(x.res === 'bed' || x.res === 'seat') || !(x.off >= 0) || !(x.min >= 10))) return json({ ok: false, error: 'bad service' });
     if (!(min >= 30 && min <= 360) || start < OPEN_HOUR * 60 || start + min > CLOSE_HOUR * 60) return json({ ok: false, error: 'bad time' });
     const name = clean(b.name, 60), phone = String(b.phone || '').replace(/[^0-9+]/g, '').slice(0, 20);
-    if (name.length < 2 || !/^(09\d{9}|\+639\d{9})$/.test(phone)) return json({ ok: false, error: 'bad contact' });
+    if (!staff && (name.length < 2 || !/^(09\d{9}|\+639\d{9})$/.test(phone))) return json({ ok: false, error: 'bad contact' });
+    if (staff && name.length < 1) return json({ ok: false, error: 'bad contact' });
 
     // capacity check: every 10 minutes, for every guest
     const u = usage(readDay(b.date));
     for (const sg of segs) for (let t = start + sg.off; t < start + sg.off + sg.min; t += 10) {
       const k = u[t] || { bed: 0, seat: 0, staff: 0 };
-      if (k[sg.res] + guests > CAPACITY[sg.res] || k.staff + guests > CAPACITY.staff) return json({ ok: false, error: 'full' });
+      if (!(staff && b.force) && (k[sg.res] + guests > CAPACITY[sg.res] || k.staff + guests > CAPACITY.staff)) return json({ ok: false, error: 'full' });
     }
 
     const sh = dayTab(b.date);
@@ -57,12 +66,12 @@ function doPost(e) {
     const service = clean(b.service, 200), note = clean(b.note, 300);
     for (let g = 1; g <= guests; g++) {   // one row per person, so each gets their own staff and payment
       const who = g === 1 ? name : name + ' (guest ' + g + ')';
-      sh.appendRow([hm(start), who, service, 'Booked', '', '', "'" + phone, lenText(min), Number(b.price || 0), note, now, start, min, code]);
+      sh.appendRow([hm(start), who, service, staff && b.walkin ? 'Arrived' : 'Booked', '', '', phone ? "'" + phone : '', lenText(min), Number(b.price || 0), note, now, start, min, code, Utilities.getUuid().slice(0, 8)]);
     }
     const last = sh.getLastRow();
     if (last > 2) sh.getRange(2, 1, last - 1, HEADERS.length).sort({ column: C.start, ascending: true });
 
-    if (OWNER_EMAIL) {
+    if (OWNER_EMAIL && !(staff && b.walkin)) {
       MailApp.sendEmail(OWNER_EMAIL, 'New booking: ' + b.date + ' ' + hm(start) + ' – ' + name + (guests > 1 ? ' +' + (guests - 1) : ''),
         (guests > 1 ? guests + ' people · ' : '') + service + ' (' + lenText(min) + ')\n' + b.date + ' at ' + hm(start) + '\n' + name + ' · ' + phone + (note ? '\nNote: ' + note : '') +
         '\n\nOpen the sheet: ' + SpreadsheetApp.getActive().getUrl());
@@ -71,6 +80,43 @@ function doPost(e) {
   } catch (err) {
     return json({ ok: false, error: String(err) });
   } finally { lock.releaseLock(); }
+}
+
+/* ================= Staff page (desk.html) ================= */
+function pinOk(pin) {
+  if (!STAFF_PIN || !pin) return false;
+  const cache = CacheService.getScriptCache(), fails = Number(cache.get('pinfails') || 0);
+  if (fails >= 10) return false;                       // too many wrong tries: locked for 10 minutes
+  if (String(pin) === String(STAFF_PIN)) return true;
+  cache.put('pinfails', String(fails + 1), 600);
+  return false;
+}
+
+function listDay(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
+  const sh = SpreadsheetApp.getActive().getSheetByName(tabName(date));
+  if (!sh || sh.getLastRow() < 2) return [];
+  const range = sh.getRange(2, 1, sh.getLastRow() - 1, HEADERS.length), vals = range.getValues();
+  let changed = false;
+  vals.forEach(r => { if (r[1] !== '' && !r[14]) { r[14] = Utilities.getUuid().slice(0, 8); changed = true; } });
+  if (changed) sh.getRange(2, 15, vals.length, 1).setValues(vals.map(r => [r[14]]));
+  return vals.filter(r => r[1] !== '').map(r => ({
+    id: r[14], time: String(r[0]), name: r[1], service: r[2], status: r[3], staff: r[4], payment: r[5],
+    mobile: String(r[6]), length: r[7], price: Number(r[8]) || 0, note: r[9], start: Number(r[11])
+  }));
+}
+
+function updateRow(date, id, f) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(tabName(date));
+  if (!sh || sh.getLastRow() < 2) return { ok: false, error: 'not found' };
+  const ids = sh.getRange(2, 15, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0]));
+  const i = ids.indexOf(id); if (i < 0) return { ok: false, error: 'not found' };
+  const row = i + 2;
+  if ('status' in f && ['Booked', 'Arrived', 'Done', 'No-show', 'Cancelled'].indexOf(f.status) > -1) sh.getRange(row, C.status).setValue(f.status);
+  if ('staff' in f) sh.getRange(row, C.staff).setValue(clean(f.staff, 40));
+  if ('payment' in f && (f.payment === '' || PAYMENT_TYPES.indexOf(f.payment) > -1)) sh.getRange(row, C.pay).setValue(f.payment);
+  if ('price' in f && Number(f.price) >= 0) sh.getRange(row, C.price).setValue(Number(f.price));
+  return { ok: true };
 }
 
 function usage(list) {
@@ -119,7 +165,7 @@ function formatTab(sh) {
   sh.getRange('A:A').setFontWeight('bold');
   [72, 110, 150, 100, 100, 90, 120, 70, 80, 170, 120].forEach((w, i) => sh.setColumnWidth(i + 1, w));
   sh.setRowHeights(2, 199, 44);
-  sh.hideColumns(12, 3);
+  sh.hideColumns(12, 4);
   sh.getRange('I2:I500').setNumberFormat('₱#,##0');
   const status = SpreadsheetApp.newDataValidation().requireValueInList(['Booked', 'Arrived', 'Done', 'No-show', 'Cancelled'], true).build();
   sh.getRange('D2:D500').setDataValidation(status);
