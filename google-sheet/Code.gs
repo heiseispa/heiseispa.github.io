@@ -31,30 +31,39 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const b = JSON.parse(e.postData.contents);
-    const start = Number(b.start), min = Number(b.min), res = String(b.res);
+    const start = Number(b.start);
+    const guests = Math.max(1, Math.min(4, Number(b.guests) || 1));
+    // time blocks for one person: [{ res, off, min }] (older website versions send just min + res)
+    const segs = Array.isArray(b.segs) && b.segs.length ? b.segs.slice(0, 3).map(x => ({ res: String(x.res), off: Number(x.off), min: Number(x.min) }))
+                                                         : [{ res: String(b.res), off: 0, min: Number(b.min) }];
+    const min = segs.reduce((t, x) => Math.max(t, x.off + x.min), 0);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date)) return json({ ok: false, error: 'bad date' });
-    if (!(res in CAPACITY) || res === 'staff') return json({ ok: false, error: 'bad service' });
+    if (segs.some(x => !(x.res === 'bed' || x.res === 'seat') || !(x.off >= 0) || !(x.min >= 10))) return json({ ok: false, error: 'bad service' });
     if (!(min >= 30 && min <= 360) || start < OPEN_HOUR * 60 || start + min > CLOSE_HOUR * 60) return json({ ok: false, error: 'bad time' });
     const name = clean(b.name, 60), phone = String(b.phone || '').replace(/[^0-9+]/g, '').slice(0, 20);
     if (name.length < 2 || !/^(09\d{9}|\+639\d{9})$/.test(phone)) return json({ ok: false, error: 'bad contact' });
 
-    // capacity check
-    const u = {};
-    readDay(b.date).forEach(x => { for (let t = x.start; t < x.start + x.min; t += 10) { const k = u[t] || (u[t] = { bed: 0, seat: 0, staff: 0 }); k[x.res]++; k.staff++; } });
-    for (let t = start; t < start + min; t += 10) {
+    // capacity check: every 10 minutes, for every guest
+    const u = usage(readDay(b.date));
+    for (const sg of segs) for (let t = start + sg.off; t < start + sg.off + sg.min; t += 10) {
       const k = u[t] || { bed: 0, seat: 0, staff: 0 };
-      if (k[res] >= CAPACITY[res] || k.staff >= CAPACITY.staff) return json({ ok: false, error: 'full' });
+      if (k[sg.res] + guests > CAPACITY[sg.res] || k.staff + guests > CAPACITY.staff) return json({ ok: false, error: 'full' });
     }
 
     const sh = dayTab(b.date);
     const now = Utilities.formatDate(new Date(), TIMEZONE, 'MMM d, h:mm a');
-    sh.appendRow([hm(start), name, clean(b.service, 200), 'Booked', '', '', "'" + phone, lenText(min), Number(b.price || 0), clean(b.note, 300), now, start, min, res]);
+    const code = segs.map(x => x.res + ':' + x.off + ':' + x.min).join('|');
+    const service = clean(b.service, 200), note = clean(b.note, 300);
+    for (let g = 1; g <= guests; g++) {   // one row per person, so each gets their own staff and payment
+      const who = g === 1 ? name : name + ' (guest ' + g + ')';
+      sh.appendRow([hm(start), who, service, 'Booked', '', '', "'" + phone, lenText(min), Number(b.price || 0), note, now, start, min, code]);
+    }
     const last = sh.getLastRow();
     if (last > 2) sh.getRange(2, 1, last - 1, HEADERS.length).sort({ column: C.start, ascending: true });
 
     if (OWNER_EMAIL) {
-      MailApp.sendEmail(OWNER_EMAIL, 'New booking: ' + b.date + ' ' + hm(start) + ' – ' + name,
-        clean(b.service, 200) + ' (' + lenText(min) + ')\n' + b.date + ' at ' + hm(start) + '\n' + name + ' · ' + phone + (b.note ? '\nNote: ' + clean(b.note, 300) : '') +
+      MailApp.sendEmail(OWNER_EMAIL, 'New booking: ' + b.date + ' ' + hm(start) + ' – ' + name + (guests > 1 ? ' +' + (guests - 1) : ''),
+        (guests > 1 ? guests + ' people · ' : '') + service + ' (' + lenText(min) + ')\n' + b.date + ' at ' + hm(start) + '\n' + name + ' · ' + phone + (note ? '\nNote: ' + note : '') +
         '\n\nOpen the sheet: ' + SpreadsheetApp.getActive().getUrl());
     }
     return json({ ok: true });
@@ -63,13 +72,24 @@ function doPost(e) {
   } finally { lock.releaseLock(); }
 }
 
+function usage(list) {
+  const u = {};
+  list.forEach(x => x.segs.forEach(sg => { for (let t = x.start + sg.off; t < x.start + sg.off + sg.min; t += 10) { const k = u[t] || (u[t] = { bed: 0, seat: 0, staff: 0 }); k[sg.res]++; k.staff++; } }));
+  return u;
+}
+
 /** Bookings for one day (no personal details), skipping rows marked Cancelled. */
 function readDay(date) {
   const sh = SpreadsheetApp.getActive().getSheetByName(tabName(date));
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, HEADERS.length).getValues()
     .filter(r => String(r[3]).toLowerCase().indexOf('cancel') === -1 && r[11] !== '')
-    .map(r => ({ start: Number(r[11]), min: Number(r[12]), res: String(r[13]) }));
+    .map(r => {
+      const code = String(r[13]), start = Number(r[11]);
+      const segs = code.indexOf(':') > -1 ? code.split('|').map(p => { const q = p.split(':'); return { res: q[0], off: Number(q[1]), min: Number(q[2]) }; })
+                                          : [{ res: code, off: 0, min: Number(r[12]) }];
+      return { start, segs };
+    });
 }
 
 /** Tab name like "2026-12-21 Mon". Creates a phone-friendly tab the first time. */

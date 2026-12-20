@@ -274,18 +274,31 @@ const ADDON_IDS = new Set(GROUPS.filter(g => g.addon).flatMap(g => g.items.map(s
 function startBooking(id) {
   const picked = id ? ALL.find(s => s.id === id) : null;
   const isAddon = picked && ADDON_IDS.has(picked.id);
-  B = { svc: isAddon ? null : picked, addons: isAddon ? [picked.id] : [], short: false, date: null, time: null, name: '', phone: '', note: '' };
+  B = { svc: isAddon ? null : picked, addons: isAddon ? [picked.id] : [], second: null, guests: 1, short: false, date: null, time: null, name: '', phone: '', note: '' };
   step = 1; // always show step 1 so customers can add extras
   show('book'); renderStep();
 }
+const MAX_GUESTS = 4;
 const addonList = () => B.addons.map(a => ALL.find(s => s.id === a));
-function chosenMin() { return (B.svc ? (B.short ? 60 : B.svc.min) : 0) + addonList().reduce((t, a) => t + a.min, 0); }
-function chosenPrice() { return (B.svc ? (B.short ? 499 : B.svc.price) : 0) + addonList().reduce((t, a) => t + a.price, 0); }
-function chosenRes() { return B.svc ? B.svc.res : 'bed'; }
+const secondSvc = () => B.second ? ALL.find(s => s.id === B.second) : null;
+const canHaveSecond = () => !!B.svc && B.svc.res === 'bed';
+// Time blocks for ONE person: the massage/add-ons on a bed, then an optional foot spa / nail service on a seat.
+function segments() {
+  const first = (B.svc ? (B.short ? 60 : B.svc.min) : 0) + addonList().reduce((t, a) => t + a.min, 0);
+  const segs = [{ res: B.svc ? B.svc.res : 'bed', off: 0, min: first }];
+  const s2 = secondSvc(); if (s2) segs.push({ res: s2.res, off: first, min: s2.min });
+  return segs.filter(x => x.min > 0);
+}
+function chosenMin() { return segments().reduce((t, x) => Math.max(t, x.off + x.min), 0); }
+function pricePerPerson() { const s2 = secondSvc(); return (B.svc ? (B.short ? 499 : B.svc.price) : 0) + addonList().reduce((t, a) => t + a.price, 0) + (s2 ? s2.price : 0); }
+function chosenPrice() { return pricePerPerson() * B.guests; }
+function chosenRes() { return segments()[0].res; }
 function chosenName() {
   const parts = []; if (B.svc) parts.push(B.svc.name + (B.short ? ' (1 hr)' : ''));
-  return parts.concat(addonList().map(a => a.name)).join(' + ');
+  const s2 = secondSvc();
+  return parts.concat(addonList().map(a => a.name)).concat(s2 ? [s2.name] : []).join(' + ');
 }
+const guestText = () => B.guests > 1 ? B.guests + ' people · ' : '';
 function setErr(t) { $('#err').textContent = t || ''; }
 
 function renderStep() {
@@ -295,20 +308,29 @@ function renderStep() {
   const el = $('#step');
   if (step === 1) {
     const mainGroups = GROUPS.filter(g => !g.addon), addGroups = GROUPS.filter(g => g.addon);
-    el.innerHTML = `<div class="step"><h1>What would help today?</h1><p class="sub">Choose a service, then add extras if you like.</p><div class="opts">` +
+    const seconds = GROUPS.filter(g => !g.addon).flatMap(g => g.items).filter(s => s.res === 'seat');
+    el.innerHTML = `<div class="step"><h1>What would help today?</h1><p class="sub">Choose a service, then add extras if you like.</p>` +
+      `<p style="margin:0 0 8px">How many people?</p><div class="days" style="grid-template-columns:repeat(${MAX_GUESTS},minmax(0,1fr));margin-bottom:6px">` +
+      Array.from({ length: MAX_GUESTS }, (_, i) => `<button class="opt" data-guests="${i + 1}" aria-pressed="${B.guests === i + 1}"><b>${i + 1}</b></button>`).join('') + `</div>` +
+      (B.guests > 1 ? `<p class="muted" style="font-size:14px;margin:6px 0 0">Everyone gets the same service. For different services, make one booking per person.</p>` : '') +
+      `<div class="opts">` +
       mainGroups.map(g => `<p class="opt-group">${esc(g.name)}</p>` + g.items.map(s =>
         `<button class="opt" data-svc="${s.id}" aria-pressed="${!!B.svc && B.svc.id === s.id}"><span>${esc(s.name)}</span><small>${len(s.min)} · ${peso(s.price)}</small></button>`).join('')).join('') +
       `</div>` + (B.svc && B.svc.short ? `<div class="lenbox"><p style="margin:0 0 10px">How long for ${esc(B.svc.name)}?</p><div class="opts">
         <button class="opt" data-len="full" aria-pressed="${!B.short}"><span>${len(B.svc.min)}</span><small>${peso(B.svc.price)}</small></button>
         <button class="opt" data-len="short" aria-pressed="${B.short}"><span>1 hr</span><small>₱499</small></button></div></div>` : '') +
+      (canHaveSecond() ? `<div class="lenbox"><p style="margin:0">Add a foot spa or nail service after <span class="muted">(optional)</span></p><div class="opts" style="flex-direction:column">` +
+        seconds.map(s => `<button class="opt add" data-second="${s.id}" aria-pressed="${B.second === s.id}"><span>${B.second === s.id ? '✓ ' : '+ '}${esc(s.name)}</span><small>${len(s.min)} · ${peso(s.price)}</small></button>`).join('') + `</div></div>` : '') +
       `<div class="lenbox"><p style="margin:0">Add-ons <span class="muted">(optional, pick any)</span></p><div class="opts" style="flex-direction:column">` +
       addGroups.flatMap(g => g.items).map(s =>
         `<button class="opt add" data-add="${s.id}" aria-pressed="${B.addons.includes(s.id)}"><span>${B.addons.includes(s.id) ? '✓ ' : '+ '}${esc(s.name)}</span><small>${len(s.min)} · ${peso(s.price)}</small></button>`).join('') +
       `</div></div>` +
-      (B.svc || B.addons.length ? `<div class="summary" style="margin:18px 0 0"><span class="muted" style="font-size:14px">Your visit</span><strong>${esc(chosenName())}</strong><span>${len(chosenMin())} · ${peso(chosenPrice())}</span></div>` : '') + `</div>`;
+      (B.svc || B.addons.length ? `<div class="summary" style="margin:18px 0 0"><span class="muted" style="font-size:14px">Your visit</span><strong>${esc(chosenName())}</strong><span>${guestText()}${len(chosenMin())} · ${peso(chosenPrice())}${B.guests > 1 ? ' total' : ''}</span></div>` : '') + `</div>`;
+    el.querySelectorAll('[data-guests]').forEach(b => b.onclick = () => { B.guests = Number(b.dataset.guests); B.time = null; renderStep(); });
+    el.querySelectorAll('[data-second]').forEach(b => b.onclick = () => { B.second = B.second === b.dataset.second ? null : b.dataset.second; B.time = null; renderStep(); });
     el.querySelectorAll('[data-svc]').forEach(b => b.onclick = () => {
       const s = ALL.find(x => x.id === b.dataset.svc);
-      B.svc = B.svc && B.svc.id === s.id ? null : s; B.short = false; B.time = null; renderStep();
+      B.svc = B.svc && B.svc.id === s.id ? null : s; B.short = false; B.time = null; if (!canHaveSecond()) B.second = null; renderStep();
       const lb = B.svc && B.svc.short && document.querySelector('.lenbox'); if (lb) lb.scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
     el.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { B.short = b.dataset.len === 'short'; B.time = null; renderStep(); });
@@ -324,7 +346,7 @@ function renderStep() {
       const top = i === 0 ? 'Today' : i === 1 ? 'Tmrw' : DN[d.getDay()];
       html += `<button class="opt" data-date="${key}" aria-pressed="${B.date === key}"><span>${top}</span><b>${d.getDate()}</b><span>${MN[d.getMonth()]}</span></button>`;
     }
-    el.innerHTML = `<div class="step"><h1>Pick a day</h1><p class="sub">${esc(chosenName())} · ${len(chosenMin())}</p><div class="days">${html}</div></div>`;
+    el.innerHTML = `<div class="step"><h1>Pick a day</h1><p class="sub">${guestText()}${esc(chosenName())} · ${len(chosenMin())}</p><div class="days">${html}</div></div>`;
     el.querySelectorAll('[data-date]').forEach(b => b.onclick = () => { B.date = b.dataset.date; B.time = null; renderStep(); });
     $('#next').disabled = !B.date;
   }
@@ -335,7 +357,7 @@ function renderStep() {
   }
   if (step === 4) {
     el.innerHTML = `<div class="step"><h1>Almost done</h1><p class="sub">We'll use these to confirm your visit.</p>
-      <div class="summary"><strong>${esc(chosenName())}</strong><span class="muted">${len(chosenMin())} · ${peso(chosenPrice())}</span><span>${dateLabel(B.date)} at ${hm(B.time)}</span></div>
+      <div class="summary"><strong>${esc(chosenName())}</strong><span class="muted">${guestText()}${len(chosenMin())} · ${peso(chosenPrice())}${B.guests > 1 ? ' total' : ''}</span><span>${dateLabel(B.date)} at ${hm(B.time)}</span></div>
       <label class="f">Your name<input id="f-name" type="text" autocomplete="name" value="${esc(B.name)}" required></label>
       <label class="f">Mobile number<input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XX XXX XXXX" value="${esc(B.phone)}" required></label>
       <label class="f">Anything we should know? (optional)<textarea id="f-note" rows="2">${esc(B.note)}</textarea></label></div>`;
@@ -346,14 +368,16 @@ function renderStep() {
 function dateLabel(key) { const [y,m,d] = key.split('-').map(Number); const dt = new Date(y, m-1, d); return DN[dt.getDay()] + ', ' + MN[m-1] + ' ' + d; }
 
 /* availability: counts each 30-minute block against beds, seats and staff */
+// Each booking row is one person with one or more time blocks: { start, segs: [{ res, off, min }] }
 function usage(bookings) {
   const u = {};
-  bookings.forEach(b => { for (let t = b.start; t < b.start + b.min; t += 10) { const k = u[t] || (u[t] = { bed:0, seat:0, staff:0 }); k[b.res]++; k.staff++; } });
+  bookings.forEach(b => (b.segs || [{ res: b.res, off: 0, min: b.min }]).forEach(sg => {
+    for (let t = b.start + sg.off; t < b.start + sg.off + sg.min; t += 10) { const k = u[t] || (u[t] = { bed:0, seat:0, staff:0 }); k[sg.res]++; k.staff++; }
+  }));
   return u;
 }
-function fits(u, start, min, res) {
-  for (let t = start; t < start + min; t += 10) { const k = u[t] || { bed:0, seat:0, staff:0 }; if (k[res] >= CAPACITY[res] || k.staff >= CAPACITY.staff) return false; }
-  return true;
+function fits(u, start, segs, n) {
+  return segs.every(sg => { for (let t = start + sg.off; t < start + sg.off + sg.min; t += 10) { const k = u[t] || { bed:0, seat:0, staff:0 }; if (k[sg.res] + n > CAPACITY[sg.res] || k.staff + n > CAPACITY.staff) return false; } return true; });
 }
 async function fetchBookings(date) {
   if (!BOOKING_URL) return [];
@@ -373,11 +397,11 @@ async function loadTimes() {
 }
 const MINUTE_STEP = 10; // customers can pick :00, :10, :20 …
 function openStarts(bookings, date) {
-  const u = usage(bookings), min = chosenMin(), res = chosenRes(), out = [];
+  const u = usage(bookings), min = chosenMin(), segs = segments(), out = [];
   const now = new Date(), isToday = date === ymd(now), nowMin = now.getHours() * 60 + now.getMinutes() - 10; // allow the current slot so staff can book walk-ins
   for (let t = OPEN_HOUR * 60; t + min <= CLOSE_HOUR * 60; t += MINUTE_STEP) {
     if (isToday && t < nowMin) continue;
-    if (fits(u, t, min, res)) out.push(t);
+    if (fits(u, t, segs, B.guests)) out.push(t);
   }
   return out;
 }
@@ -419,15 +443,15 @@ $('#next').onclick = async () => {
   if (B.name.trim().length < 2) return setErr('Please enter your name.');
   if (!/^(09\d{9}|\+639\d{9})$/.test(phone)) return setErr('Please enter a mobile number like 0917 123 4567.');
   const btn = $('#next'); btn.disabled = true; btn.textContent = 'Booking…';
-  const payload = { action: 'book', date: B.date, start: B.time, min: chosenMin(), res: chosenRes(),
-    service: chosenName(), price: chosenPrice(), name: B.name.trim(), phone, note: B.note.trim() };
+  const payload = { action: 'book', date: B.date, start: B.time, min: chosenMin(), res: chosenRes(), segs: segments(), guests: B.guests,
+    service: chosenName(), price: pricePerPerson(), name: B.name.trim(), phone, note: B.note.trim() };
   try {
     if (BOOKING_URL) {
       const r = await fetch(BOOKING_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       const j = await r.json();
       if (!j.ok) { if (j.error === 'full') { setErr('Sorry, someone just took that time. Please pick another.'); step = 3; renderStep(); return; } throw new Error(j.error); }
     }
-    $('#done-sum').innerHTML = `${esc(payload.service)}<br>${dateLabel(B.date)} at ${hm(B.time)}`;
+    $('#done-sum').innerHTML = `${B.guests > 1 ? B.guests + ' people · ' : ''}${esc(payload.service)}<br>${dateLabel(B.date)} at ${hm(B.time)}`;
     show('done');
   } catch (e) {
     setErr('Something went wrong and your booking was not saved. Please try again, or call 0966 283 8949.');
