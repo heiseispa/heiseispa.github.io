@@ -101,7 +101,7 @@ function listDay(date) {
   vals.forEach(r => { if (r[1] !== '' && !r[14]) { r[14] = Utilities.getUuid().slice(0, 8); changed = true; } });
   if (changed) sh.getRange(2, 15, vals.length, 1).setValues(vals.map(r => [r[14]]));
   return vals.filter(r => r[1] !== '').map(r => ({
-    id: r[14], time: String(r[0]), name: r[1], service: r[2], status: r[3], staff: r[4], payment: r[5],
+    id: r[14], time: hm(Number(r[11])), name: r[1], service: r[2], status: r[3], staff: r[4], payment: r[5],
     mobile: String(r[6]), length: r[7], price: Number(r[8]) || 0, note: r[9], start: Number(r[11])
   }));
 }
@@ -161,6 +161,7 @@ function formatTab(sh) {
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#1C1A18').setFontColor('#FBFAF7');
   sh.setFrozenRows(1); sh.setFrozenColumns(1);
   sh.setRowHeight(1, 34);
+  sh.getRange('A:A').setNumberFormat('@');   // keep times as plain text like 12:30 PM
   sh.getRange('A:K').setFontSize(13).setVerticalAlignment('middle').setWrap(true);
   sh.getRange('A:A').setFontWeight('bold');
   [72, 110, 150, 100, 100, 90, 120, 70, 80, 170, 120].forEach((w, i) => sh.setColumnWidth(i + 1, w));

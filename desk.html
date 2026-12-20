@@ -26,7 +26,7 @@ main{padding:12px 0 110px}
 .card{background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:10px;overflow:hidden}
 .card.Cancelled,.card.No-show{opacity:.55}
 .top{display:flex;gap:12px;width:100%;text-align:left;border:none;background:none;padding:12px 14px;align-items:flex-start}
-.time{font-family:var(--serif);font-size:20px;min-width:74px}
+.time{font-family:var(--serif);font-size:20px;min-width:74px;flex-shrink:0;white-space:nowrap}
 .who{flex:1;min-width:0}
 .who b{display:block;font-size:17px}
 .who .svc{display:block;color:var(--muted);font-size:14px}
@@ -114,6 +114,8 @@ const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH');
 const DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 const ALL = GROUPS.flatMap(g => g.items);
+// Sheets may turn "12:30 PM" into a date, so build the time from the start minutes instead.
+function fmtTime(r) { const m = Number(r.start); if (!isFinite(m) || !m) return String(r.time).slice(0, 8); const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); }
 const STATUSES = ['Booked', 'Arrived', 'Done', 'No-show', 'Cancelled'];
 let PIN = localStorage.getItem('heisei_pin') || '';
 let cfg = { staff: [], payments: ['Cash', 'GCash'] };
@@ -161,7 +163,7 @@ function render() {
   $('#list').innerHTML = rows.map(r => `
   <div class="card ${esc(r.status)} ${openId === r.id ? 'open' : ''}" data-id="${esc(r.id)}">
     <button class="top" data-toggle="${esc(r.id)}" aria-expanded="${openId === r.id}">
-      <span class="time">${esc(r.time)}</span>
+      <span class="time">${esc(fmtTime(r))}</span>
       <span class="who"><b>${esc(r.name)}</b><span class="svc">${esc(r.service)}</span>
         <span class="tags"><span class="tag ${esc(r.status)}">${esc(r.status)}</span>
         ${r.staff ? `<span class="tag">${esc(r.staff)}</span>` : ''}
