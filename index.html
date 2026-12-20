@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heisei Japanese Spa · Sta. Cruz, Laguna</title>
+<meta name="description" content="Japanese massage, foot spa and nail care in Sta. Cruz, Laguna. Book online in under a minute. Open 12 PM to 11 PM.">
+<meta name="theme-color" content="#FBFAF7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBFAF7;--ink:#1C1A18;--muted:#5E5852;--line:#DDD7CF;--soft:#F1EDE7;--accent:#A4475C;--sakura:#E3A6B4;--serif:'Shippori Mincho','Noto Serif JP',Georgia,serif;--sans:'Noto Sans',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
+a{color:inherit}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:0 22px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(251,250,247,.94);backdrop-filter:blur(6px);border-bottom:1px solid transparent}
+header.top .wrap{height:60px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:var(--serif);font-size:20px;text-decoration:none}
+.icon-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:none;background:none;cursor:pointer;color:var(--ink);text-decoration:none}
+main{padding-bottom:96px}
+.view{display:none}.view.on{display:block}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;border-radius:4px;border:none;background:var(--ink);color:var(--bg);font-size:16px;letter-spacing:.04em;cursor:pointer;text-decoration:none}
+.btn[disabled]{opacity:.35;cursor:default}
+.btn.full{width:100%}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink);min-height:44px;padding:0 16px;font-size:15px;letter-spacing:0;white-space:nowrap}
+/* home */
+.hero{padding:34px 0 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.kanji{font-family:var(--serif);font-size:92px;line-height:1;letter-spacing:.08em}
+.eyebrow{font-family:var(--serif);font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sakura);margin:6px 0}
+.hero h1{font-size:30px;line-height:1.3}
+.photo{width:100%;aspect-ratio:4/3;background:var(--soft) center/cover no-repeat;margin-top:22px}
+.section{padding:30px 0 0;display:flex;flex-direction:column;gap:12px}
+.section h2{font-size:22px}
+.feature{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;display:flex;flex-direction:column;gap:8px}
+.label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.incl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.incl div{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 6px;text-align:center;font-size:14px;line-height:1.3}
+.info p{margin:0}
+/* services */
+.page-head{padding:26px 0 6px}
+.page-head h1{font-size:32px}
+.note{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;font-size:14px;line-height:1.6;margin:12px 0 0}
+.group{padding-top:26px}
+.group h2{font-family:var(--sans);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.svc{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.svc .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.svc .n{font-family:var(--serif);font-size:19px;line-height:1.25}
+.svc .d{font-size:14px;color:var(--muted);line-height:1.4}
+.svc .m{font-size:14px;font-weight:700}
+/* booking */
+.stepbar{display:flex;align-items:center;justify-content:space-between;padding-top:12px}
+.stepbar .icon-btn{margin-left:-12px}
+.step h1{font-size:28px;line-height:1.2;margin:6px 0 4px}
+.step .sub{margin:0 0 16px;color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 16px;border-radius:4px;border:1px solid var(--line);background:#fff;cursor:pointer;min-height:52px}
+.opt small{font-size:14px;white-space:nowrap;color:inherit}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt[disabled]{background:transparent;border-style:dashed;color:#8A837C;cursor:default}
+.opt-group{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:18px 0 4px}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.days .opt{flex-direction:column;justify-content:center;gap:0;padding:10px 4px;text-align:center}
+.days .opt b{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1.3}
+.days .opt span{font-size:12px}
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.times .opt{justify-content:center}
+.lenbox{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.lenbox .opts{flex-direction:row}
+.lenbox .opt{justify-content:center;flex-direction:column;gap:0;text-align:center}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;margin-bottom:16px}
+label.f input,label.f textarea{min-height:50px;padding:10px 2px;border:none;border-bottom:1px solid var(--ink);background:transparent;font:inherit;font-size:16px;border-radius:0;color:var(--ink)}
+label.f textarea{min-height:70px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.summary{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin-bottom:20px;display:flex;flex-direction:column;gap:2px}
+.summary strong{font-family:var(--serif);font-weight:500;font-size:19px}
+.err{color:#9B2C2C;font-size:14px;margin:-6px 0 14px;min-height:0}
+.actions{padding-top:20px}
+.done{text-align:center;padding:56px 4px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.check{width:72px;height:72px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.demo{background:#FFF4D6;color:#5C4500;font-size:13px;text-align:center;padding:8px 16px}
+.loading{padding:30px 0;color:var(--muted);text-align:center}
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav.tabs button{height:64px;border:none;background:none;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--muted)}
+nav.tabs button[aria-current=page]{color:var(--accent)}
+footer{padding:40px 0 10px;font-size:13px;color:var(--muted);text-align:center}
+@media (min-width:700px){.kanji{font-size:120px}.hero h1{font-size:36px}}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>Preview mode: bookings are not saved yet.</div>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home" data-go="home">Heisei</a>
+  <a class="icon-btn" href="tel:09662838949" aria-label="Call the spa"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></a>
+</div></header>
+
+<main>
+<!-- HOME -->
+<section id="v-home" class="view on"><div class="wrap">
+  <div class="hero">
+    <span class="kanji" aria-hidden="true">平静</span>
+    <span class="eyebrow">Heisei Japanese Spa</span>
+    <span class="dot" aria-hidden="true"></span>
+    <h1>Tranquil living,<br>balanced wellness.</h1>
+    <p class="muted" style="margin:0">Slow down for an hour. We'll take care of the rest.</p>
+    <button class="btn" data-book="">Book a visit</button>
+    <!-- To add a photo: put spa.jpg next to this file and change the line below to style="background-image:url(spa.jpg)" -->
+    <div class="photo" role="img" aria-label="Inside Heisei Japanese Spa"></div>
+  </div>
+  <div class="section">
+    <div class="feature">
+      <p class="label">New best seller</p>
+      <h2 style="font-size:28px">Zhen Shin Seitai</h2>
+      <p class="muted" style="margin:0">Full body massage · 1 hour</p>
+      <div class="row" style="margin-top:6px"><span style="font-family:var(--serif);font-size:30px">₱499</span><button class="btn ghost" data-book="zhen">Book this</button></div>
+    </div>
+  </div>
+  <div class="section">
+    <h2>Every visit includes</h2>
+    <div class="incl"><div>Foot wash</div><div>Hot towel</div><div>Tea or coffee</div></div>
+  </div>
+  <div class="section info">
+    <h2>Visit us</h2>
+    <p class="muted">Quezon Ave, Sto. Angel Sur, Sta. Cruz, Laguna</p>
+    <p class="muted">Open 12 PM to 11 PM</p>
+    <p class="muted">Walk-ins welcome · Free WiFi</p>
+    <p><a href="tel:09662838949" style="font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">Call 0966 283 8949</a></p>
+    <button class="btn full" data-book="">Book a massage</button>
+  </div>
+  <footer>Heisei Japanese Spa · Sta. Cruz, Laguna</footer>
+</div></section>
+
+<!-- SERVICES -->
+<section id="v-services" class="view"><div class="wrap">
+  <div class="page-head"><h1>Our services</h1></div>
+  <p class="note">Every massage is also available as a 1 hour session for ₱499.</p>
+  <div id="svc-list"></div>
+</div></section>
+
+<!-- BOOK -->
+<section id="v-book" class="view"><div class="wrap">
+  <div class="stepbar">
+    <button class="icon-btn" id="back" aria-label="Back"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="muted" style="font-size:14px" id="stepno">Step 1 of 4</span>
+  </div>
+  <div id="step"></div>
+  <p class="err" id="err" role="alert"></p>
+  <div class="actions"><button class="btn full" id="next">Next</button></div>
+</div></section>
+
+<!-- DONE -->
+<section id="v-done" class="view"><div class="wrap">
+  <div class="done">
+    <div class="check"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1 style="font-size:32px;margin-top:8px">Thank you! You're booked.</h1>
+    <p id="done-sum" style="margin:0;font-size:17px"></p>
+    <p class="muted" style="margin:0">Please arrive 5 minutes early. If you need to change or cancel, call or text <a href="tel:09662838949">0966 283 8949</a>.</p>
+    <button class="btn ghost" data-go="home" style="margin-top:12px">Back to home</button>
+  </div>
+</div></section>
+</main>
+
+<nav class="tabs" aria-label="Main"><div class="in">
+  <button data-go="home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button>
+  <button data-go="services"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/></svg>Services</button>
+  <button data-book=""><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Book</button>
+</div></nav>
+
+<script>
+/* ============ SETTINGS (safe to edit) ============ */
+// Paste the Web app URL from Google Apps Script here (see SETUP.md). Leave empty for preview mode.
+const BOOKING_URL = 'https://script.google.com/macros/s/AKfycbxytMGe5E0kotkWjwTSRqK5nw4Ad6sEH6b57mEP7-AKZkAZ3IqMFAR42gI9ir1Cs_5f3g/exec';
+const OPEN_HOUR = 12, CLOSE_HOUR = 23;   // 12 PM to 11 PM
+const DAYS_AHEAD = 14;                    // how many days customers can book ahead
+const CAPACITY = { bed: 6, seat: 6, staff: 9 }; // massage beds, foot spa seats, staff on duty
+
+// res: 'bed' = massage bed, 'seat' = foot spa / nail seat. min = minutes.
+// short: true means the "1 hour for ₱499" option is offered.
+const GROUPS = [
+ { name: 'Best seller', items: [
+  { id:'zhen', name:'Zhen Shin Seitai', desc:'Full body massage', min:60, price:499, res:'bed' } ]},
+ { name: 'Regular', items: [
+  { id:'koshi', name:'Koshi Seitai', desc:'Full body massage, focus on back and hips', min:90, price:699, res:'bed', short:true },
+  { id:'senaka', name:'Senaka Seitai', desc:'Full body massage, focus on back and shoulders', min:90, price:699, res:'bed', short:true },
+  { id:'ashite', name:'Ashi-te Reflex', desc:'Full body massage + hand and foot reflex', min:90, price:699, res:'bed', short:true },
+  { id:'ventoza', name:'Ventoza Seitai', desc:'Full body massage + ventosa', min:90, price:799, res:'bed', short:true },
+  { id:'kazan', name:'Kazan Hot Stone', desc:'Full body massage + volcanic hot stone', min:90, price:799, res:'bed', short:true },
+  { id:'take', name:'Take Bamboo', desc:'Full body massage + bamboo', min:90, price:799, res:'bed', short:true } ]},
+ { name: 'Premium care', items: [
+  { id:'kami', name:'Kami & Hada Seitai', desc:'Full body massage + hair spa + body scrub', min:120, price:1199, res:'bed', short:true } ]},
+ { name: 'Special', items: [
+  { id:'sauna', name:'Sauna Seitai', desc:'Full body massage + sauna', min:120, price:1199, res:'bed', short:true },
+  { id:'air', name:'Air Cupping Seitai', desc:'Full body massage + air cupping', min:90, price:799, res:'bed', short:true },
+  { id:'mimi', name:'Mimi Seitai', desc:'Full body massage + ear candling', min:90, price:799, res:'bed', short:true } ]},
+ { name: 'Japanese foot spa', items: [
+  { id:'ftrad', name:'Traditional Foot Spa', desc:'Foot spa and scrub with pedicure', min:60, price:400, res:'seat' },
+  { id:'frelax', name:'Foot Spa Relaxation', desc:'Foot spa + manicure, pedicure + foot reflex + lemon', min:60, price:499, res:'seat' },
+  { id:'fult', name:'Ultimate Heisei Signature Foot Spa', desc:'Foot scrub + manicure / pedicure + foot reflex + lemon, with Kazan stone massage', min:60, price:699, res:'seat' } ]},
+ { name: 'Basic nail care', items: [
+  { id:'nbuff', name:'Nail Buff and Shine', desc:'', min:60, price:180, res:'seat' },
+  { id:'ngel', name:'Gel Polish Application', desc:'', min:60, price:350, res:'seat' },
+  { id:'nrem', name:'Gel Polish Removal', desc:'', min:60, price:300, res:'seat' } ]},
+ { name: 'Add-ons & waxing', items: [
+  { id:'ear', name:'Ear Candling only', desc:'', min:30, price:200, res:'bed' },
+  { id:'hair', name:'Hair Spa only', desc:'', min:30, price:200, res:'bed' },
+  { id:'scrub', name:'Body Scrub only', desc:'', min:30, price:300, res:'bed' },
+  { id:'uwax', name:'Underarm Wax', desc:'', min:30, price:250, res:'bed' },
+  { id:'hwax', name:'Half Legs Wax', desc:'', min:40, price:400, res:'bed' },
+  { id:'fwax', name:'Full Legs Wax', desc:'', min:60, price:650, res:'bed' } ]}
+];
+/* ================================================= */
+
+const ALL = GROUPS.flatMap(g => g.items);
+const $ = s => document.querySelector(s);
+const peso = n => '₱' + n.toLocaleString('en-PH');
+const len = m => m < 60 ? m + ' mins' : (m === 60 ? '1 hr' : (m / 60) + ' hrs');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const hm = mins => { const h = Math.floor(mins/60), m = mins%60; return (h%12||12) + ':' + String(m).padStart(2,'0') + ' ' + (h<12?'AM':'PM'); };
+
+let B = {}; // booking state
+let step = 1;
+
+/* ---------- views ---------- */
+function show(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v-' + v));
+  document.querySelectorAll('nav.tabs button').forEach(b => {
+    const k = b.dataset.go || 'book';
+    b.toggleAttribute('aria-current', false);
+    if (k === v || (k === 'book' && v === 'done')) b.setAttribute('aria-current', 'page');
+  });
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'); if (go) { e.preventDefault(); show(go.dataset.go); return; }
+  const bk = e.target.closest('[data-book]'); if (bk) { startBooking(bk.dataset.book); }
+});
+
+/* ---------- services list ---------- */
+$('#svc-list').innerHTML = GROUPS.map(g => `<div class="group"><h2>${esc(g.name)}</h2>` + g.items.map(s => `
+  <div class="svc"><div class="t"><span class="n">${esc(s.name)}</span>${s.desc ? `<span class="d">${esc(s.desc)}</span>` : ''}
+  <span class="m">${len(s.min)} · ${peso(s.price)}</span></div>
+  <button class="btn ghost" data-book="${s.id}">Book</button></div>`).join('') + '</div>').join('');
+
+/* ---------- booking ---------- */
+function startBooking(id) {
+  B = { svc: id ? ALL.find(s => s.id === id) : null, short: false, date: null, time: null, name: '', phone: '', note: '' };
+  step = B.svc && !B.svc.short ? 2 : 1;
+  show('book'); renderStep();
+}
+function chosenMin() { return B.short ? 60 : B.svc.min; }
+function chosenPrice() { return B.short ? 499 : B.svc.price; }
+function setErr(t) { $('#err').textContent = t || ''; }
+
+function renderStep() {
+  setErr('');
+  $('#stepno').textContent = 'Step ' + step + ' of 4';
+  $('#next').textContent = step === 4 ? 'Confirm booking' : 'Next';
+  const el = $('#step');
+  if (step === 1) {
+    el.innerHTML = `<div class="step"><h1>What would help today?</h1><p class="sub">Choose one service.</p><div class="opts">` +
+      GROUPS.map(g => `<p class="opt-group">${esc(g.name)}</p>` + g.items.map(s =>
+        `<button class="opt" data-svc="${s.id}" aria-pressed="${B.svc && B.svc.id === s.id}"><span>${esc(s.name)}</span><small>${len(s.min)} · ${peso(s.price)}</small></button>`).join('')).join('') +
+      `</div>` + (B.svc && B.svc.short ? `<div class="lenbox"><p style="margin:0 0 10px">How long?</p><div class="opts">
+        <button class="opt" data-len="full" aria-pressed="${!B.short}"><span>${len(B.svc.min)}</span><small>${peso(B.svc.price)}</small></button>
+        <button class="opt" data-len="short" aria-pressed="${B.short}"><span>1 hr</span><small>₱499</small></button></div></div>` : '') + `</div>`;
+    el.querySelectorAll('[data-svc]').forEach(b => b.onclick = () => { B.svc = ALL.find(s => s.id === b.dataset.svc); B.short = false; B.time = null; renderStep(); if (B.svc.short) $('.lenbox').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    el.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { B.short = b.dataset.len === 'short'; B.time = null; renderStep(); $('.lenbox').scrollIntoView({ block: 'center' }); });
+    $('#next').disabled = !B.svc;
+  }
+  if (step === 2) {
+    const now = new Date(); let html = '';
+    for (let i = 0; i < DAYS_AHEAD; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), key = ymd(d);
+      const top = i === 0 ? 'Today' : i === 1 ? 'Tmrw' : DN[d.getDay()];
+      html += `<button class="opt" data-date="${key}" aria-pressed="${B.date === key}"><span>${top}</span><b>${d.getDate()}</b><span>${MN[d.getMonth()]}</span></button>`;
+    }
+    el.innerHTML = `<div class="step"><h1>Pick a day</h1><p class="sub">${esc(B.svc.name)} · ${len(chosenMin())}</p><div class="days">${html}</div></div>`;
+    el.querySelectorAll('[data-date]').forEach(b => b.onclick = () => { B.date = b.dataset.date; B.time = null; renderStep(); });
+    $('#next').disabled = !B.date;
+  }
+  if (step === 3) {
+    el.innerHTML = `<div class="step"><h1>Pick a time</h1><p class="sub">${dateLabel(B.date)}</p><div class="loading">Checking open times…</div></div>`;
+    $('#next').disabled = true;
+    loadTimes();
+  }
+  if (step === 4) {
+    el.innerHTML = `<div class="step"><h1>Almost done</h1><p class="sub">We'll use these to confirm your visit.</p>
+      <div class="summary"><strong>${esc(B.svc.name)}</strong><span class="muted">${len(chosenMin())} · ${peso(chosenPrice())}</span><span>${dateLabel(B.date)} at ${hm(B.time)}</span></div>
+      <label class="f">Your name<input id="f-name" type="text" autocomplete="name" value="${esc(B.name)}" required></label>
+      <label class="f">Mobile number<input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XX XXX XXXX" value="${esc(B.phone)}" required></label>
+      <label class="f">Anything we should know? (optional)<textarea id="f-note" rows="2">${esc(B.note)}</textarea></label></div>`;
+    ['name','phone','note'].forEach(k => $('#f-' + k).oninput = e => { B[k] = e.target.value; });
+    $('#next').disabled = false;
+  }
+}
+function dateLabel(key) { const [y,m,d] = key.split('-').map(Number); const dt = new Date(y, m-1, d); return DN[dt.getDay()] + ', ' + MN[m-1] + ' ' + d; }
+
+/* availability: counts each 30-minute block against beds, seats and staff */
+function usage(bookings) {
+  const u = {};
+  bookings.forEach(b => { for (let t = b.start; t < b.start + b.min; t += 30) { const k = u[t] || (u[t] = { bed:0, seat:0, staff:0 }); k[b.res]++; k.staff++; } });
+  return u;
+}
+function fits(u, start, min, res) {
+  for (let t = start; t < start + min; t += 30) { const k = u[t] || { bed:0, seat:0, staff:0 }; if (k[res] >= CAPACITY[res] || k.staff >= CAPACITY.staff) return false; }
+  return true;
+}
+async function fetchBookings(date) {
+  if (!BOOKING_URL) return [];
+  const r = await fetch(BOOKING_URL + '?action=day&date=' + encodeURIComponent(date));
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'failed');
+  return j.bookings;
+}
+async function loadTimes() {
+  const date = B.date; let bookings;
+  try { bookings = await fetchBookings(date); }
+  catch (e) { if (step === 3 && B.date === date) $('#step .loading').textContent = 'We could not load times. Please check your connection, or call 0966 283 8949.'; return; }
+  if (step !== 3 || B.date !== date) return;
+  const u = usage(bookings), min = chosenMin(), res = B.svc.res;
+  const now = new Date(), isToday = date === ymd(now), nowMin = now.getHours() * 60 + now.getMinutes() + 30;
+  let html = '', any = false;
+  for (let t = OPEN_HOUR * 60; t + min <= CLOSE_HOUR * 60; t += 60) {
+    if (isToday && t < nowMin) continue;
+    const ok = fits(u, t, min, res); any = any || ok;
+    html += ok ? `<button class="opt" data-time="${t}" aria-pressed="${B.time === t}">${hm(t)}</button>` : `<button class="opt" disabled>${hm(t)} · Full</button>`;
+  }
+  $('#step').innerHTML = `<div class="step"><h1>Pick a time</h1><p class="sub">${dateLabel(date)}</p>` +
+    (html ? `<div class="times">${html}</div>` : '') + (!any ? `<p class="muted">No open times left on this day. Please pick another day, or call 0966 283 8949.</p>` : '') + `</div>`;
+  document.querySelectorAll('[data-time]').forEach(b => b.onclick = () => { B.time = Number(b.dataset.time); document.querySelectorAll('[data-time]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#next').disabled = false; });
+  $('#next').disabled = B.time === null;
+}
+
+$('#back').onclick = () => { if (step === 1) { show('home'); return; } step--; renderStep(); };
+$('#next').onclick = async () => {
+  if (step < 4) { step++; renderStep(); return; }
+  const phone = B.phone.replace(/[^0-9+]/g, '');
+  if (B.name.trim().length < 2) return setErr('Please enter your name.');
+  if (!/^(09\d{9}|\+639\d{9})$/.test(phone)) return setErr('Please enter a mobile number like 0917 123 4567.');
+  const btn = $('#next'); btn.disabled = true; btn.textContent = 'Booking…';
+  const payload = { action: 'book', date: B.date, start: B.time, min: chosenMin(), res: B.svc.res,
+    service: B.svc.name + (B.short ? ' (1 hr)' : ''), price: chosenPrice(), name: B.name.trim(), phone, note: B.note.trim() };
+  try {
+    if (BOOKING_URL) {
+      const r = await fetch(BOOKING_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      const j = await r.json();
+      if (!j.ok) { if (j.error === 'full') { setErr('Sorry, someone just took that time. Please pick another.'); step = 3; renderStep(); return; } throw new Error(j.error); }
+    }
+    $('#done-sum').innerHTML = `${esc(payload.service)}<br>${dateLabel(B.date)} at ${hm(B.time)}`;
+    show('done');
+  } catch (e) {
+    setErr('Something went wrong and your booking was not saved. Please try again, or call 0966 283 8949.');
+    btn.disabled = false; btn.textContent = 'Confirm booking';
+  }
+};
+if (!BOOKING_URL) $('#demo').hidden = false;
+</script>
+</body>
+</html>

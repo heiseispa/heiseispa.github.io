@@ -1,0 +1,32 @@
+# Heisei Spa website: setup (about 10 minutes, once)
+
+Do this on a computer if you can. The Google script editor is hard to use on a phone.
+
+## 1. Make the bookings sheet
+1. Go to sheets.google.com with the spa's Google account and make a new blank sheet.
+2. Name it **Heisei Bookings**.
+
+## 2. Add the booking script
+1. In the sheet, open **Extensions > Apps Script**.
+2. Delete everything in the editor, then paste all of `Code.gs`.
+3. Near the top, put the email that should get new-booking alerts between the quotes:
+   `const OWNER_EMAIL = 'youremail@gmail.com';`
+4. Click the save icon.
+5. Choose **setup** in the function menu at the top and click **Run**. Google asks for permission: click **Review permissions**, pick your account, then **Advanced > Go to project (unsafe) > Allow**. (It says "unsafe" only because you wrote the script yourself.)
+
+## 3. Turn it on
+1. Click **Deploy > New deployment**.
+2. Click the gear next to "Select type" and choose **Web app**.
+3. Set **Execute as: Me** and **Who has access: Anyone**.
+4. Click **Deploy** and copy the **Web app URL** (it ends in `/exec`).
+5. Send that URL to Claude in the project thread. Claude puts it into the website.
+
+## How the sheet works
+- Each date gets its own tab, like **2026-12-21 Mon**, made the first time someone books that day. Tabs stay in date order.
+- Rows are sorted by time. Time is frozen on the left, so it's easy to scroll on a phone with the Google Sheets app.
+- Change **Status** to Arrived, Done, No-show or Cancelled. A **Cancelled** booking frees its time slot on the website right away.
+- To add a phone or walk-in booking so the website knows that slot is taken, it's easiest to book it through the website yourself.
+
+## Limits the website follows
+6 massage beds, 6 foot spa / nail seats, 9 staff at the same time. Open 12 PM to 11 PM, bookings up to 14 days ahead. A service must finish by 11 PM.
+To change these, edit the SETTINGS block at the top of both `index.html` and `Code.gs` (or ask Claude).
