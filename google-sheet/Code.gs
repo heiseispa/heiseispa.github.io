@@ -116,6 +116,19 @@ function updateRow(date, id, f) {
   if ('staff' in f) sh.getRange(row, C.staff).setValue(clean(f.staff, 40));
   if ('payment' in f && (f.payment === '' || PAYMENT_TYPES.indexOf(f.payment) > -1)) sh.getRange(row, C.pay).setValue(f.payment);
   if ('price' in f && Number(f.price) >= 0) sh.getRange(row, C.price).setValue(Number(f.price));
+  if (f.add && f.add.name) {   // extra item added at the desk: append to service, price and time
+    const r = sh.getRange(row, 1, 1, HEADERS.length).getValues()[0];
+    const add = { name: clean(f.add.name, 80), price: Math.max(0, Number(f.add.price) || 0), min: Math.max(0, Math.min(180, Number(f.add.min) || 0)), res: f.add.res === 'seat' ? 'seat' : 'bed' };
+    const oldMin = Number(r[12]) || 0, code = String(r[13]);
+    const segs = code.indexOf(':') > -1 ? code : code + ':0:' + oldMin;
+    sh.getRange(row, 3).setValue(String(r[2]) + ' + ' + add.name);
+    sh.getRange(row, C.price).setValue((Number(r[8]) || 0) + add.price);
+    if (add.min) {
+      sh.getRange(row, 8).setValue(lenText(oldMin + add.min));
+      sh.getRange(row, 13).setValue(oldMin + add.min);
+      sh.getRange(row, 14).setValue(segs + '|' + add.res + ':' + oldMin + ':' + add.min);
+    }
+  }
   return { ok: true };
 }
 

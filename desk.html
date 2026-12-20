@@ -157,6 +157,8 @@ function totals() {
   $('#tTotal').textContent = peso(sum('Cash') + sum('GCash')); $('#tPaid').textContent = paid.length + '/' + live.length;
 }
 function staffChoices() { return (cfg.staff && cfg.staff.length ? cfg.staff : recentStaff).slice(0, 12); }
+const addOptions = '<option value="">Choose an extra…</option>' + GROUPS.slice().sort((a, b) => (b.addon ? 1 : 0) - (a.addon ? 1 : 0)).map(g => `<optgroup label="${esc(g.name)}">` +
+  g.items.map(s => `<option value="${s.id}">${esc(s.name)} · ${peso(s.price)}</option>`).join('') + '</optgroup>').join('');
 function render() {
   totals();
   if (!rows.length) { $('#list').innerHTML = '<p class="empty">No bookings for this day yet.</p>'; return; }
@@ -176,14 +178,15 @@ function render() {
       <div class="row" data-other hidden style="margin-top:8px"><input class="t" data-staffin placeholder="Staff name" value="${esc(r.staff)}"><button class="chip" data-staffsave>Save</button></div>
       <p class="lbl">Payment</p><div class="chips">${(cfg.payments || ['Cash','GCash']).map(p => `<button class="chip" data-f="payment" data-v="${p}" aria-pressed="${r.payment === p}">${p}</button>`).join('')}
         <button class="chip" data-f="payment" data-v="" aria-pressed="${!r.payment}">Not paid</button></div>
+      <p class="lbl">Add to order</p><div class="row"><select class="t" data-addsel>${addOptions}</select><button class="chip" data-addbtn>Add</button></div>
       <p class="lbl">Amount (₱)</p><div class="row"><input class="t" data-price type="number" inputmode="numeric" min="0" step="1" value="${r.price}"><button class="chip" data-pricesave>Save</button></div>
       <p class="meta">${r.mobile ? `<a href="tel:${esc(r.mobile.replace(/[^0-9+]/g,''))}">Call ${esc(r.mobile)}</a> · ` : ''}${esc(r.length)}${r.note ? ' · Note: ' + esc(r.note) : ''}</p>
     </div>
   </div>`).join('');
 }
-async function save(id, fields) {
+async function save(id, fields, shown) {
   const r = rows.find(x => x.id === id); if (!r) return;
-  const before = Object.assign({}, r); Object.assign(r, fields); render();
+  const before = Object.assign({}, r); Object.assign(r, shown || fields); render();
   $('#saving').style.display = 'block'; $('#saving').textContent = 'Saving…';
   try { const j = await api({ action: 'update', date: ymd(day), id, fields }); if (!j.ok) throw new Error(j.error); $('#saving').textContent = 'Saved'; setTimeout(() => $('#saving').style.display = 'none', 900); }
   catch (e) { Object.assign(r, before); render(); $('#saving').textContent = 'Not saved, try again'; setTimeout(() => $('#saving').style.display = 'none', 2500); }
@@ -205,6 +208,12 @@ $('#list').addEventListener('click', e => {
     const v = card.querySelector('[data-staffin]').value.trim();
     if (v && !recentStaff.includes(v)) { recentStaff.unshift(v); recentStaff = recentStaff.slice(0, 12); localStorage.setItem('heisei_recent_staff', JSON.stringify(recentStaff)); }
     save(id, { staff: v }); return;
+  }
+  if (e.target.closest('[data-addbtn]')) {
+    const s = ALL.find(x => x.id === card.querySelector('[data-addsel]').value); if (!s) return;
+    const r = rows.find(x => x.id === id);
+    save(id, { add: { name: s.name, price: s.price, min: s.min, res: s.res } }, { service: r.service + ' + ' + s.name, price: r.price + s.price });
+    return;
   }
   if (e.target.closest('[data-pricesave]')) save(id, { price: Number(card.querySelector('[data-price]').value) || 0 });
 });
