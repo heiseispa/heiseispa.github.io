@@ -12,6 +12,7 @@ const CAPACITY = { bed: 6, seat: 6, staff: 9 };
 // Staff names for the Staff dropdown, e.g. ['Ana', 'Joy', 'Mae']. Leave empty to type names freely.
 const STAFF_NAMES = [];
 const PAYMENT_TYPES = ['Cash', 'GCash'];
+const KEEP_DAYS = 3;   // day tabs older than this many days are moved into the logbook every night
 // =====================================
 
 // Phone-first order: the first 4 columns fit on a phone screen.
@@ -134,22 +135,7 @@ function formatTab(sh) {
   ]);
 }
 
-/** A "Today" tab at the front that always shows today's bookings (read-only view). */
-function makeTodayTab() {
-  const ss = SpreadsheetApp.getActive();
-  ss.setSpreadsheetTimeZone(TIMEZONE);
-  let sh = ss.getSheetByName('Today') || ss.insertSheet('Today', 0);
-  ss.setActiveSheet(sh); ss.moveActiveSheet(1);
-  sh.clear();
-  sh.getRange('A1').setFormula('="Today · "&TEXT(TODAY(),"ddd, mmm d")').setFontSize(16).setFontWeight('bold');
-  sh.getRange('A2').setFormula('=IFERROR(QUERY(INDIRECT("\'"&TEXT(TODAY(),"yyyy-mm-dd")&" "&CHOOSE(WEEKDAY(TODAY()),"Sun","Mon","Tue","Wed","Thu","Fri","Sat")&"\'!A1:F"),"select * where B <> \'\'",1),"No bookings yet today")');
-  sh.setFrozenRows(2);
-  sh.getRange('A:F').setFontSize(13).setVerticalAlignment('middle').setWrap(true);
-  [72, 110, 150, 100, 100, 90].forEach((w, i) => sh.setColumnWidth(i + 1, w));
-  sh.setRowHeights(1, 100, 40);
-}
-
-/** Re-apply the phone layout to every date tab, and refresh the Today tab. */
+/** Re-apply the phone layout to every date tab, rebuild Overview, and turn on the nightly archive. */
 function fixAllTabs() {
   SpreadsheetApp.getActive().getSheets().forEach(sh => {
     if (!/^\d{4}-\d{2}-\d{2}/.test(sh.getName())) return;
@@ -163,8 +149,9 @@ function fixAllTabs() {
     }
     formatTab(sh);
   });
-  makeTodayTab();
+  const old = SpreadsheetApp.getActive().getSheetByName('Today'); if (old) SpreadsheetApp.getActive().deleteSheet(old);
   makeOverviewTab();
+  installArchiveTrigger();
 }
 
 /** "Overview" tab: earnings for one day (today by default), split Cash / GCash, and per staff. */
@@ -176,26 +163,95 @@ function makeOverviewTab() {
   sh.clear(); sh.clearConditionalFormatRules();
   const T = '"\'"&TEXT($B$2,"yyyy-mm-dd")&" "&CHOOSE(WEEKDAY($B$2),"Sun","Mon","Tue","Wed","Thu","Fri","Sat")&"\'!"';
   const col = c => 'INDIRECT(' + T + '&"' + c + '2:' + c + '")';
-  const sumPay = t => '=IFERROR(SUMIFS(' + col('I') + ',' + col('F') + ',"' + t + '"),0)';
+  const KEY = 'TEXT($B$2,"yyyy-mm-dd")&" "&CHOOSE(WEEKDAY($B$2),"Sun","Mon","Tue","Wed","Thu","Fri","Sat")';
+  const old = n => 'IFERROR(VLOOKUP(' + KEY + ',\'Daily totals\'!A:H,' + n + ',FALSE),0)'; // archived days
+  const sumPay = (t, n) => '=IFERROR(SUMIFS(' + col('I') + ',' + col('F') + ',"' + t + '")+0*ROWS(' + col('A') + '),' + old(n) + ')';
   sh.getRange('A1').setValue('Overview').setFontSize(18).setFontWeight('bold');
   sh.getRange('A2:B2').setValues([['Day', '']]);
   sh.getRange('B2').setFormula('=TODAY()').setNumberFormat('ddd, mmm d, yyyy').setBackground('#FFF4D6');
   sh.getRange('C2').setValue('← type another date to see that day').setFontColor('#888888');
   sh.getRange('A4:B9').setValues([['Total earned', ''], ['Cash', ''], ['GCash', ''], ['Customers paid', ''], ['Not paid yet', ''], ['Cancelled / No-show', '']]);
   sh.getRange('B4').setFormula('=B5+B6');
-  sh.getRange('B5').setFormula(sumPay('Cash'));
-  sh.getRange('B6').setFormula(sumPay('GCash'));
-  sh.getRange('B7').setFormula('=IFERROR(COUNTIF(' + col('F') + ',"?*"),0)');
-  sh.getRange('B8').setFormula('=IFERROR(COUNTIFS(' + col('B') + ',"?*",' + col('F') + ',"",' + col('D') + ',"<>Cancelled",' + col('D') + ',"<>No-show"),0)');
-  sh.getRange('B9').setFormula('=IFERROR(COUNTIF(' + col('D') + ',"Cancelled")+COUNTIF(' + col('D') + ',"No-show"),0)');
+  sh.getRange('B5').setFormula(sumPay('Cash', 3));
+  sh.getRange('B6').setFormula(sumPay('GCash', 4));
+  sh.getRange('B7').setFormula('=IFERROR(COUNTIF(' + col('F') + ',"?*"),' + old(5) + ')');
+  sh.getRange('B8').setFormula('=IFERROR(COUNTIFS(' + col('B') + ',"?*",' + col('F') + ',"",' + col('D') + ',"<>Cancelled",' + col('D') + ',"<>No-show"),' + old(8) + ')');
+  sh.getRange('B9').setFormula('=IFERROR(COUNTIF(' + col('D') + ',"Cancelled")+COUNTIF(' + col('D') + ',"No-show"),' + old(6) + '+' + old(7) + ')');
   sh.getRange('B4:B6').setNumberFormat('₱#,##0');
   sh.getRange('A4:B4').setFontWeight('bold').setFontSize(16);
   sh.getRange('A11').setValue('By staff').setFontSize(15).setFontWeight('bold');
-  sh.getRange('A12').setFormula('=IFERROR(QUERY(INDIRECT(' + T + '&"A1:I"),"select E, count(B), sum(I) where F <> \'\' and E <> \'\' group by E label E \'Staff\', count(B) \'Customers\', sum(I) \'Earned\'",1),"No paid bookings with a staff name yet")');
+  sh.getRange('A12').setFormula('=IFERROR(QUERY(INDIRECT(' + T + '&"A1:I"),"select E, count(B), sum(I) where F <> \'\' and E <> \'\' group by E label E \'Staff\', count(B) \'Customers\', sum(I) \'Earned\'",1),IF(ISERROR(ROWS(' + col('A') + ')),"Archived day: see its Log tab","No paid bookings with a staff name yet"))');
   sh.getRange('C13:C40').setNumberFormat('₱#,##0');
   sh.getRange('A:C').setFontSize(13).setVerticalAlignment('middle');
   sh.setColumnWidth(1, 160); sh.setColumnWidth(2, 140); sh.setColumnWidth(3, 120);
   sh.setRowHeights(1, 40, 36);
+}
+
+/* ================= Logbook / archive =================
+ * Every night at 3 AM, day tabs older than KEEP_DAYS are:
+ *   1. copied row by row into a monthly log tab, e.g. "Log 2026-12" (with a Date column), and
+ *   2. summed into one line on the "Daily totals" tab (total, cash, gcash, customers…),
+ * then the day tab is deleted so the tab bar stays short. Nothing is lost.
+ * You can also run archiveOldDays by hand from the editor.
+ */
+function archiveOldDays() {
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const ss = SpreadsheetApp.getActive();
+    const cutoff = Utilities.formatDate(new Date(Date.now() - KEEP_DAYS * 86400000), TIMEZONE, 'yyyy-MM-dd');
+    const tabs = ss.getSheets().filter(sh => /^\d{4}-\d{2}-\d{2} /.test(sh.getName()) && sh.getName().slice(0, 10) < cutoff)
+                               .sort((a, b) => a.getName() < b.getName() ? -1 : 1);
+    tabs.forEach(sh => {
+      const date = sh.getName().slice(0, 10), day = sh.getName().slice(11);
+      const n = sh.getLastRow() - 1;
+      const rows = n > 0 ? sh.getRange(2, 1, n, 11).getValues().filter(r => r[1] !== '') : [];
+      // 1. monthly log
+      if (rows.length) {
+        const log = logTab('Log ' + date.slice(0, 7));
+        log.getRange(log.getLastRow() + 1, 1, rows.length, 12).setValues(rows.map(r => [date + ' ' + day].concat(r)));
+      }
+      // 2. daily totals
+      const paid = rows.filter(r => r[5] !== ''), sum = t => paid.filter(r => r[5] === t).reduce((a, r) => a + (Number(r[8]) || 0), 0);
+      const cash = sum('Cash'), gcash = sum('GCash');
+      const totals = totalsTab();
+      totals.appendRow([date + ' ' + day, cash + gcash, cash, gcash, paid.length,
+        rows.filter(r => r[3] === 'No-show').length, rows.filter(r => r[3] === 'Cancelled').length,
+        rows.filter(r => r[5] === '' && r[3] !== 'Cancelled' && r[3] !== 'No-show').length]);
+      // 3. remove the day tab
+      ss.deleteSheet(sh);
+    });
+  } finally { lock.releaseLock(); }
+}
+
+function logTab(name) {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(name); if (sh) return sh;
+  sh = ss.insertSheet(name, ss.getSheets().length);
+  sh.getRange(1, 1, 1, 12).setValues([['Date'].concat(HEADERS.slice(0, 11))]).setFontWeight('bold').setBackground('#1C1A18').setFontColor('#FBFAF7');
+  sh.setFrozenRows(1); sh.setFrozenColumns(2);
+  sh.getRange('J:J').setNumberFormat('₱#,##0');
+  [120, 72, 110, 150, 90, 90, 80, 110, 70, 80, 160, 120].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+  return sh;
+}
+
+function totalsTab() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName('Daily totals'); if (sh) return sh;
+  sh = ss.insertSheet('Daily totals', Math.min(1, ss.getSheets().length));
+  sh.getRange(1, 1, 1, 8).setValues([['Date', 'Total', 'Cash', 'GCash', 'Customers paid', 'No-shows', 'Cancelled', 'Not marked paid']])
+    .setFontWeight('bold').setBackground('#1C1A18').setFontColor('#FBFAF7').setWrap(true);
+  sh.setFrozenRows(1); sh.setFrozenColumns(1);
+  sh.getRange('B:D').setNumberFormat('₱#,##0');
+  sh.getRange('A:H').setFontSize(13);
+  [120, 90, 90, 90, 90, 80, 80, 90].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+  return sh;
+}
+
+/** Runs archiveOldDays every night around 3 AM. Safe to run more than once. */
+function installArchiveTrigger() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'archiveOldDays').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('archiveOldDays').timeBased().everyDays(1).atHour(3).inTimezone(TIMEZONE).create();
+  totalsTab();
 }
 
 function hm(mins) { const h = Math.floor(mins / 60), m = mins % 60; return (h % 12 || 12) + ':' + ('0' + m).slice(-2) + ' ' + (h < 12 ? 'AM' : 'PM'); }
@@ -204,4 +260,4 @@ function clean(v, n) { return String(v || '').replace(/^[=+\-@]+/, '').trim().sl
 function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /** Run this once from the editor to allow email and sheet access. */
-function setup() { SpreadsheetApp.getActive(); if (OWNER_EMAIL) MailApp.getRemainingDailyQuota(); makeTodayTab(); makeOverviewTab(); }
+function setup() { SpreadsheetApp.getActive(); if (OWNER_EMAIL) MailApp.getRemainingDailyQuota(); fixAllTabs(); }

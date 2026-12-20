@@ -36,6 +36,12 @@ Do this on a computer if you can. The Google script editor is hard to use on a p
 - Change **Status** to Arrived, Done, No-show or Cancelled. A **Cancelled** booking frees its time slot on the website right away.
 - To add a phone or walk-in booking so the website knows that slot is taken, it's easiest to book it through the website yourself.
 
+## Logbook (automatic archive)
+- Every night around 3 AM, day tabs older than 3 days move into a monthly **Log** tab (like **Log 2026-12**), one row per customer with the date added. The day's totals go onto one line of the **Daily totals** tab. Then the day tab is removed, so the tab bar stays short. Nothing is lost.
+- The nightly job is switched on when you run **fixAllTabs** (or **setup**). To archive right away, run **archiveOldDays**.
+- Change `KEEP_DAYS` at the top of the script to keep more days as separate tabs.
+- The Overview tab still works for archived days: type the date and it reads from Daily totals.
+
 ## Limits the website follows
 6 massage beds, 6 foot spa / nail seats, 9 staff at the same time. Open 12 PM to 11 PM, bookings up to 14 days ahead. A service must finish by 11 PM.
 To change these, edit the SETTINGS block at the top of both `index.html` and `Code.gs` (or ask Claude).
