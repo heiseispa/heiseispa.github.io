@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Staff guide · Heisei Japanese Spa</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBFAF7;color:#1C1A18;font-family:'Noto Sans',system-ui,sans-serif;font-size:17px;line-height:1.6}
+.wrap{max-width:620px;margin:0 auto;padding:28px 22px 60px}
+h1,h2{font-family:'Shippori Mincho',serif;font-weight:500;line-height:1.25}
+h1{font-size:32px;margin:0 0 6px}
+h2{font-size:24px;margin:40px 0 10px;padding-top:24px;border-top:1px solid #DDD7CF}
+.muted{color:#5E5852}
+ol,ul{padding-left:22px}li{margin:6px 0}
+.flow{display:flex;flex-direction:column;gap:0;margin:14px 0}
+.flow div{border:1px solid #1C1A18;padding:12px 14px;text-align:center;background:#fff}
+.flow span{display:block;text-align:center;color:#5E5852;line-height:1.4;font-size:20px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid #DDD7CF;padding:9px 6px;text-align:left;vertical-align:top}
+th{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#5E5852}
+.sw{display:inline-block;width:14px;height:14px;border:1px solid #bbb;vertical-align:-2px;margin-right:6px}
+.box{background:#fff;border:1px solid #DDD7CF;padding:14px 16px;margin:14px 0}
+.warn{border-color:#A4475C}
+.warn b{color:#A4475C}
+a{color:#1C1A18}
+nav.toc a{display:block;padding:6px 0}
+</style>
+</head>
+<body><div class="wrap">
+<p class="muted" style="margin:0;letter-spacing:.2em;text-transform:uppercase;font-size:13px">Heisei Japanese Spa · Staff</p>
+<h1>How online booking works</h1>
+<p class="muted">A 5 minute read. Keep this page saved on your phone.</p>
+
+<nav class="toc box">
+<a href="#customers">1. How customers book</a>
+<a href="#open">2. Opening the bookings sheet</a>
+<a href="#read">3. Reading a booking</a>
+<a href="#status">4. Updating the Status</a>
+<a href="#walkins">5. Walk-ins and phone bookings</a>
+<a href="#change">6. Changing or cancelling a booking</a>
+<a href="#dont">7. Please don't</a>
+<a href="#help">8. If something looks wrong</a>
+</nav>
+
+<h2 id="customers">1. How customers book</h2>
+<p>Customers go to <b>heiseispa.github.io</b> on their phone and book in 4 steps:</p>
+<div class="flow">
+<div>Pick a service and any add-ons</div><span>↓</span>
+<div>Pick a day (up to 14 days ahead)</div><span>↓</span>
+<div>Pick a time (hour, then minutes)</div><span>↓</span>
+<div>Enter name and mobile number, then Confirm</div><span>↓</span>
+<div><b>The booking appears in the Google Sheet</b><br>and the owner gets an email</div>
+</div>
+<p>The website only shows times that are free. A time is <b>Full</b> when 6 massage beds, 6 foot spa / nail seats, or 9 staff are already booked at that time. It also counts the full length of every service, so a 2 hour massage blocks 2 hours.</p>
+
+<h2 id="open">2. Opening the bookings sheet</h2>
+<ol>
+<li>Install the <b>Google Sheets</b> app and sign in with the account the owner shared the sheet with.</li>
+<li>Open <b>Heisei Bookings</b>.</li>
+<li>Tabs are at the bottom of the screen:
+<ul>
+<li><b>Today</b> (first tab): today's bookings at a glance. Read-only.</li>
+<li><b>Date tabs</b> like <b>2026-12-21 Mon</b>: one tab per day, made automatically when the first booking for that day comes in. <b>Update bookings here.</b></li>
+</ul></li>
+</ol>
+<div class="box">No tab for a date? That just means nobody has booked that day yet.</div>
+
+<h2 id="read">3. Reading a booking</h2>
+<p>Each row is one customer. Rows are sorted by time. On a phone you see the first 4 columns. Swipe left to see the rest.</p>
+<table>
+<tr><th>Column</th><th>What it means</th></tr>
+<tr><td><b>Time</b></td><td>Start time</td></tr>
+<tr><td><b>Name</b></td><td>Customer's name</td></tr>
+<tr><td><b>Service</b></td><td>What they booked, add-ons joined with +. "(1 hr)" means the 1 hour ₱499 version.</td></tr>
+<tr><td><b>Status</b></td><td>Where the visit is at (see next section)</td></tr>
+<tr><td><b>Mobile</b></td><td>Call or text this number to confirm or follow up</td></tr>
+<tr><td><b>Length</b></td><td>Total time, add-ons included</td></tr>
+<tr><td><b>Price</b></td><td>Total price, add-ons included</td></tr>
+<tr><td><b>Note</b></td><td>Anything the customer wrote (allergies, requests)</td></tr>
+<tr><td><b>Booked at</b></td><td>When they made the booking</td></tr>
+</table>
+
+<h2 id="status">4. Updating the Status</h2>
+<p>Tap the <b>Status</b> cell and pick from the list. The row changes color:</p>
+<table>
+<tr><td><span class="sw" style="background:#fff"></span><b>Booked</b></td><td>Coming, not here yet</td></tr>
+<tr><td><span class="sw" style="background:#FCEFF2"></span><b>Arrived</b></td><td>Customer is here</td></tr>
+<tr><td><span class="sw" style="background:#E5F2E8"></span><b>Done</b></td><td>Service finished and paid</td></tr>
+<tr><td><span class="sw" style="background:#F6E3E3"></span><b>No-show</b></td><td>Didn't come</td></tr>
+<tr><td><span class="sw" style="background:#EEEEEE"></span><b>Cancelled</b></td><td>Gray and crossed out. <b>The time opens up again on the website right away.</b></td></tr>
+</table>
+
+<h2 id="walkins">5. Walk-ins and phone bookings</h2>
+<div class="box warn"><b>Always book walk-ins and phone bookings through the website</b>, not by typing in the sheet. A row typed by hand does not block the time, so the website could give that bed away twice.</div>
+<ol>
+<li>Open <b>heiseispa.github.io</b> on the front desk phone.</li>
+<li>Book like a customer would. For a walk-in, pick <b>Today</b> and the time closest to now.</li>
+<li>Use the customer's real name and mobile number.</li>
+<li>After they arrive, set Status to <b>Arrived</b>.</li>
+</ol>
+
+<h2 id="change">6. Changing or cancelling a booking</h2>
+<p><b>Cancel:</b> set Status to <b>Cancelled</b>. That's it.</p>
+<p><b>Change the time, day or service:</b></p>
+<ol>
+<li>Set the old booking's Status to <b>Cancelled</b>.</li>
+<li>Make a new booking on the website with the new details.</li>
+<li>Text or call the customer to confirm.</li>
+</ol>
+
+<h2 id="dont">7. Please don't</h2>
+<ul>
+<li>Don't rename, move or delete date tabs.</li>
+<li>Don't sort the sheet or change the <b>Time</b> column. The website reads them.</li>
+<li>Don't unhide or edit the hidden columns at the end.</li>
+<li>Don't delete rows. Use <b>Cancelled</b> instead.</li>
+</ul>
+
+<h2 id="help">8. If something looks wrong</h2>
+<table>
+<tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>Website says it couldn't load times</td><td>Check the internet connection and try again. If it keeps happening, take bookings by phone and tell the owner.</td></tr>
+<tr><td>A customer says they booked but you can't find it</td><td>Check the tab for the date they booked (not Today). Search their name with the search icon.</td></tr>
+<tr><td>Two customers for one bed</td><td>Someone was probably typed in by hand. Call one customer to move them, and remind staff of section 5.</td></tr>
+<tr><td>Anything else</td><td>Tell the owner. Call <b>0966 283 8949</b>.</td></tr>
+</table>
+<p class="muted" style="margin-top:40px">Heisei Japanese Spa · Open 12 PM to 11 PM</p>
+</div></body></html>

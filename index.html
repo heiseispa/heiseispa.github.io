@@ -374,7 +374,7 @@ async function loadTimes() {
 const MINUTE_STEP = 10; // customers can pick :00, :10, :20 …
 function openStarts(bookings, date) {
   const u = usage(bookings), min = chosenMin(), res = chosenRes(), out = [];
-  const now = new Date(), isToday = date === ymd(now), nowMin = now.getHours() * 60 + now.getMinutes() + 30;
+  const now = new Date(), isToday = date === ymd(now), nowMin = now.getHours() * 60 + now.getMinutes() - 10; // allow the current slot so staff can book walk-ins
   for (let t = OPEN_HOUR * 60; t + min <= CLOSE_HOUR * 60; t += MINUTE_STEP) {
     if (isToday && t < nowMin) continue;
     if (fits(u, t, min, res)) out.push(t);
