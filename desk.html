@@ -23,6 +23,9 @@ header{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);pad
 .totals div{background:rgba(255,255,255,.08);padding:6px 2px;border-radius:4px;font-size:12px;opacity:.95}
 .totals b{display:block;font-size:16px}
 main{padding:12px 0 110px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:12px}
+.tabs button{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .card{background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:10px;overflow:hidden}
 .card.Cancelled,.card.No-show{opacity:.55}
 .top{display:flex;gap:12px;width:100%;text-align:left;border:none;background:none;padding:12px 14px;align-items:flex-start}
@@ -82,6 +85,7 @@ select.t{min-height:48px;padding:0 10px;border:1px solid var(--line);border-radi
     <div><b id="tTotal">₱0</b>Total</div><div><b id="tCash">₱0</b>Cash</div><div><b id="tG">₱0</b>GCash</div><div><b id="tPaid">0/0</b>Paid</div>
   </div>
 </div></header>
+<div class="wrap"><div class="tabs" id="tabs" role="tablist"></div></div>
 <main class="wrap" id="list"><p class="empty">Loading…</p></main>
 <button class="fab" id="walkin">+ Walk-in</button>
 </div>
@@ -119,7 +123,8 @@ function fmtTime(r) { const m = Number(r.start); if (!isFinite(m) || !m) return 
 const STATUSES = ['Booked', 'Arrived', 'Done', 'No-show', 'Cancelled'];
 let PIN = localStorage.getItem('heisei_pin') || '';
 let cfg = { staff: [], payments: ['Cash', 'GCash'] };
-let day = new Date(), rows = [], openId = null;
+let day = new Date(), rows = [], openId = null, view = 'active';
+const VIEWS = [['active', 'To do', r => r.status === 'Booked' || r.status === 'Arrived'], ['done', 'Done', r => r.status === 'Done'], ['closed', 'Cancelled', r => r.status === 'Cancelled' || r.status === 'No-show']];
 let recentStaff = JSON.parse(localStorage.getItem('heisei_recent_staff') || '[]');
 
 async function api(body) {
@@ -140,7 +145,7 @@ $('#pinin').onkeydown = e => { if (e.key === 'Enter') $('#pinbtn').click(); };
 function start() { $('#pinv').hidden = true; $('#app').hidden = false; load(); }
 
 /* ---------- day list ---------- */
-function setDay(d) { day = d; openId = null; load(); }
+function setDay(d) { day = d; openId = null; view = 'active'; load(); }
 $('#prev').onclick = () => setDay(new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1));
 $('#next').onclick = () => setDay(new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1));
 async function load(quiet) {
@@ -161,8 +166,10 @@ const addOptions = '<option value="">Choose an extra…</option>' + GROUPS.slice
   g.items.map(s => `<option value="${s.id}">${esc(s.name)} · ${peso(s.price)}</option>`).join('') + '</optgroup>').join('');
 function render() {
   totals();
-  if (!rows.length) { $('#list').innerHTML = '<p class="empty">No bookings for this day yet.</p>'; return; }
-  $('#list').innerHTML = rows.map(r => `
+  $('#tabs').innerHTML = VIEWS.map(([k, label, f]) => `<button role="tab" data-view="${k}" aria-selected="${view === k}">${label} (${rows.filter(f).length})</button>`).join('');
+  const shown = rows.filter(VIEWS.find(v => v[0] === view)[2]);
+  if (!shown.length) { $('#list').innerHTML = `<p class="empty">${!rows.length ? 'No bookings for this day yet.' : view === 'active' ? 'All done for now.' : 'Nothing here.'}</p>`; return; }
+  $('#list').innerHTML = shown.map(r => `
   <div class="card ${esc(r.status)} ${openId === r.id ? 'open' : ''}" data-id="${esc(r.id)}">
     <button class="top" data-toggle="${esc(r.id)}" aria-expanded="${openId === r.id}">
       <span class="time">${esc(fmtTime(r))}</span>
@@ -191,6 +198,7 @@ async function save(id, fields, shown) {
   try { const j = await api({ action: 'update', date: ymd(day), id, fields }); if (!j.ok) throw new Error(j.error); $('#saving').textContent = 'Saved'; setTimeout(() => $('#saving').style.display = 'none', 900); }
   catch (e) { Object.assign(r, before); render(); $('#saving').textContent = 'Not saved, try again'; setTimeout(() => $('#saving').style.display = 'none', 2500); }
 }
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { view = b.dataset.view; openId = null; render(); } });
 $('#list').addEventListener('click', e => {
   const card = e.target.closest('.card'); if (!card) return; const id = card.dataset.id;
   if (e.target.closest('[data-toggle]')) { openId = openId === id ? null : id; render(); return; }
