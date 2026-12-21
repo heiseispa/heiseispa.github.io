@@ -248,6 +248,7 @@ $('#wcancel').onclick = () => $('#wsheet').classList.remove('on');
 async function addWalkin(force) {
   const s = ALL.find(x => x.id === $('#wsvc').value), [hh, mm] = $('#wtime').value.split(':').map(Number);
   const min = W.short ? 60 : s.min, startMin = hh * 60 + mm;
+  if (!force && (startMin < OPEN_HOUR * 60 || startMin > lastCallMin(ymd(day)))) { $('#werr').textContent = 'That is outside booking hours (1 PM to last call ' + fmtTime({ start: lastCallMin(ymd(day)) }) + ').'; $('#wforce').hidden = false; return; }
   const body = { action: 'book', walkin: true, force: !!force, date: ymd(day), start: startMin, min, res: s.res, segs: [{ res: s.res, off: 0, min }], guests: W.guests,
     service: s.name + (W.short ? ' (1 hr)' : ''), price: W.short ? 499 : s.price, name: $('#wname').value.trim() || 'Walk-in', phone: $('#wphone').value, note: '' };
   $('#wsave').disabled = true; $('#werr').textContent = 'Adding…';
@@ -255,7 +256,7 @@ async function addWalkin(force) {
     const j = await api(body);
     if (!j.ok) {
       if (j.error === 'full') { $('#werr').textContent = 'That time is full (beds, seats or staff).'; $('#wforce').hidden = false; }
-      else if (j.error === 'bad time') $('#werr').textContent = 'The service would end after closing (11 PM), or the time is before opening.';
+      else if (j.error === 'bad time') $('#werr').textContent = 'The time is outside booking hours, or the service would run past midnight.';
       else $('#werr').textContent = 'Could not add: ' + j.error;
       return;
     }

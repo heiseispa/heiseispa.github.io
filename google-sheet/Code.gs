@@ -7,7 +7,7 @@
 // ====== SETTINGS (safe to edit) ======
 const OWNER_EMAIL = '';          // e.g. 'heiseispa@gmail.com'. Leave empty to skip email alerts.
 const TIMEZONE = 'Asia/Manila';
-const OPEN_HOUR = 12, CLOSE_HOUR = 23;
+const OPEN_HOUR = 13, CLOSE_HOUR = 24; // first start 1 PM; a service may run until midnight (last call is set on the website, config.js)
 const CAPACITY = { bed: 6, seat: 6, staff: 9 };
 // Staff names for the Staff dropdown, e.g. ['Ana', 'Joy', 'Mae']. Leave empty to type names freely.
 const STAFF_NAMES = [];

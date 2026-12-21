@@ -47,5 +47,5 @@ Do this on a computer if you can. The Google script editor is hard to use on a p
 - The Overview tab still works for archived days: type the date and it reads from Daily totals.
 
 ## Limits the website follows
-6 massage beds, 6 foot spa / nail seats, 9 staff at the same time. Open 12 PM to 11 PM, bookings up to 14 days ahead. A service must finish by 11 PM.
+6 massage beds, 6 foot spa / nail seats, 9 staff at the same time. Bookings start from 1 PM, last call (latest start) 7 PM, up to 14 days ahead. Holiday last calls go in `LAST_CALL` in config.js.
 To change these, edit the SETTINGS block at the top of both `index.html` and `Code.gs` (or ask Claude).

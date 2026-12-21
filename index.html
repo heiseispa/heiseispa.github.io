@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Heisei Japanese Spa · Sta. Cruz, Laguna</title>
-<meta name="description" content="Japanese massage, foot spa and nail care in Sta. Cruz, Laguna. Book online in under a minute. Open 12 PM to 11 PM.">
+<meta name="description" content="Japanese massage, foot spa and nail care in Sta. Cruz, Laguna. Book online in under a minute. Open from 1 PM, last call 7 PM.">
 <meta name="theme-color" content="#FBFAF7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -139,7 +139,7 @@ footer{padding:40px 0 10px;font-size:13px;color:var(--muted);text-align:center}
   <div class="section info">
     <h2>Visit us</h2>
     <p class="muted">Quezon Ave, Sto. Angel Sur, Sta. Cruz, Laguna</p>
-    <p class="muted">Open 12 PM to 11 PM</p>
+    <p class="muted">Open from 1 PM · last call 7 PM</p>
     <p class="muted">Walk-ins welcome · Free WiFi</p>
     <p><a href="tel:09662838949" style="font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">Call 0966 283 8949</a></p>
     <button class="btn full" data-book="">Book a massage</button>
@@ -350,25 +350,24 @@ const MINUTE_STEP = 10; // customers can pick :00, :10, :20 …
 function openStarts(bookings, date) {
   const u = usage(bookings), min = chosenMin(), segs = segments(), out = [];
   const now = new Date(), isToday = date === ymd(now), nowMin = now.getHours() * 60 + now.getMinutes() - 10; // allow the current slot so staff can book walk-ins
-  const last = lastCall(date);
+  const last = lastCallMin(date);
   for (let t = OPEN_HOUR * 60; t + min <= CLOSE_HOUR * 60; t += MINUTE_STEP) {
     if (isToday && t < nowMin) continue;
-    if (last !== null && t > last) break;
+    if (t > last) break;
     if (fits(u, t, segs, B.guests)) out.push(t);
   }
   return out;
 }
-const lastCall = d => (typeof LAST_CALL !== 'undefined' && LAST_CALL[d] != null) ? LAST_CALL[d] * 60 : null;
 const hourLabel = h => (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM');
 function renderTimes() {
   const slots = B.slots, hours = [];
   for (let h = OPEN_HOUR; h < CLOSE_HOUR; h++) {
     if (h * 60 + chosenMin() > CLOSE_HOUR * 60 && !slots.some(t => Math.floor(t / 60) === h)) continue;
-    if (lastCall(B.date) !== null && h * 60 > lastCall(B.date)) continue;
+    if (h * 60 > lastCallMin(B.date)) continue;
     hours.push({ h, open: slots.some(t => Math.floor(t / 60) === h) });
   }
   const any = slots.length > 0;
-  let html = `<div class="step"><h1>Pick a time</h1><p class="sub">${dateLabel(B.date)}${lastCall(B.date) !== null ? ` · Holiday hours: last call ${hm(lastCall(B.date))}` : ''}</p>`;
+  let html = `<div class="step"><h1>Pick a time</h1><p class="sub">${dateLabel(B.date)}${LAST_CALL[B.date] != null ? ` · Holiday hours: last call ${hm(lastCallMin(B.date))}` : ''}</p>`;
   if (any) {
     html += `<p style="margin:0 0 8px">Hour</p><div class="times" style="grid-template-columns:repeat(3,minmax(0,1fr))">` +
       hours.map(x => x.open ? `<button class="opt" data-hour="${x.h}" aria-pressed="${B.hour === x.h}">${hourLabel(x.h)}</button>`
