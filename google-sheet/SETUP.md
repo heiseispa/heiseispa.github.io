@@ -27,8 +27,8 @@ Do this on a computer if you can. The Google script editor is hard to use on a p
 3. Click **Deploy > Manage deployments**, tap the pencil, set **Version: New version**, and click **Deploy**. The link stays the same.
 
 ## How the sheet works
-- The **Overview** tab, first in the list, shows the day's earnings: total, Cash, GCash, how many paid, and earnings per staff. It shows today; type another date in the yellow cell to see that day.
-- Staff fill in **Staff** and **Payment** (Cash / GCash) on each row. To get a dropdown of staff names, put them in `STAFF_NAMES` at the top of the script.
+- The **Overview** tab, first in the list, shows the day's earnings: total, Cash, GCash, BDO bank transfer, how many paid, and earnings per staff. It shows today; type another date in the yellow cell to see that day.
+- Staff fill in **Staff** and **Payment** (Cash / GCash / BDO) on each row. To get a dropdown of staff names, put them in `STAFF_NAMES` at the top of the script.
 - Each date gets its own tab, like **2026-12-21 Mon**, made the first time someone books that day. Tabs stay in date order.
 - Rows are sorted by time. On a phone you see **Time, Name, Service, Status** without scrolling. Swipe left for mobile number, price and notes.
 - Tap a Status cell to pick from the list. Rows change color: pink = Arrived, green = Done, red = No-show, gray and crossed out = Cancelled.
@@ -36,7 +36,7 @@ Do this on a computer if you can. The Google script editor is hard to use on a p
 - To add a phone or walk-in booking so the website knows that slot is taken, it's easiest to book it through the website yourself.
 
 ## Staff page
-- Staff use **heiseispa.github.io/desk.html** on their phones: see each day's bookings, tap to set Status, Staff and Payment, add walk-ins, and see the day's Cash / GCash totals.
+- Staff use **heiseispa.github.io/desk.html** on their phones: see each day's bookings, tap to set Status, Staff and Payment, add walk-ins, and see the day's Cash / GCash / BDO totals.
 - Set a PIN in `STAFF_PIN` at the top of the script (for example `'4821'`) and redeploy. Staff enter it once per phone. After 10 wrong PINs the page locks for 10 minutes.
 - To change the PIN, edit `STAFF_PIN` and redeploy (New version). Every phone then has to enter the new PIN.
 

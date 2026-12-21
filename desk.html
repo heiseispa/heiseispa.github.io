@@ -19,9 +19,9 @@ header{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);pad
 .dnav button{width:44px;height:44px;border:none;background:none;color:var(--bg);font-size:22px}
 .dnav h1{font-family:var(--serif);font-weight:500;font-size:20px;margin:0;text-align:center;flex:1}
 .dnav h1 small{display:block;font-family:'Noto Sans';font-size:12px;opacity:.7}
-.totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px;text-align:center}
+.totals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px;text-align:center}
 .totals div{background:rgba(255,255,255,.08);padding:6px 2px;border-radius:4px;font-size:12px;opacity:.95}
-.totals b{display:block;font-size:16px}
+.totals b{display:block;font-size:14px;white-space:nowrap}
 main{padding:12px 0 110px}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:12px}
 .tabs button{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:14px}
@@ -82,7 +82,7 @@ select.t{min-height:48px;padding:0 10px;border:1px solid var(--line);border-radi
     <button id="next" aria-label="Next day">›</button>
   </div>
   <div class="totals">
-    <div><b id="tTotal">₱0</b>Total</div><div><b id="tCash">₱0</b>Cash</div><div><b id="tG">₱0</b>GCash</div><div><b id="tPaid">0/0</b>Paid</div>
+    <div><b id="tTotal">₱0</b>Total</div><div><b id="tCash">₱0</b>Cash</div><div><b id="tG">₱0</b>GCash</div><div><b id="tBdo">₱0</b>BDO</div><div><b id="tPaid">0/0</b>Paid</div>
   </div>
 </div></header>
 <div class="wrap"><div class="tabs" id="tabs" role="tablist"></div></div>
@@ -122,7 +122,7 @@ const ALL = GROUPS.flatMap(g => g.items);
 function fmtTime(r) { const m = Number(r.start); if (!isFinite(m) || !m) return String(r.time).slice(0, 8); const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); }
 const STATUSES = ['Booked', 'Arrived', 'Done', 'No-show', 'Cancelled'];
 let PIN = localStorage.getItem('heisei_pin') || '';
-let cfg = { staff: [], payments: ['Cash', 'GCash'] };
+let cfg = { staff: [], payments: ['Cash', 'GCash', 'BDO'] };
 let day = new Date(), rows = [], openId = null, view = 'active';
 const VIEWS = [['active', 'To do', r => r.status === 'Booked' || r.status === 'Arrived'], ['done', 'Done', r => r.status === 'Done'], ['closed', 'Cancelled', r => r.status === 'Cancelled' || r.status === 'No-show']];
 let recentStaff = JSON.parse(localStorage.getItem('heisei_recent_staff') || '[]');
@@ -158,8 +158,8 @@ async function load(quiet) {
 function totals() {
   const paid = rows.filter(r => r.payment), sum = t => paid.filter(r => r.payment === t).reduce((a, r) => a + r.price, 0);
   const live = rows.filter(r => r.status !== 'Cancelled' && r.status !== 'No-show');
-  $('#tCash').textContent = peso(sum('Cash')); $('#tG').textContent = peso(sum('GCash'));
-  $('#tTotal').textContent = peso(sum('Cash') + sum('GCash')); $('#tPaid').textContent = paid.length + '/' + live.length;
+  $('#tCash').textContent = peso(sum('Cash')); $('#tG').textContent = peso(sum('GCash')); $('#tBdo').textContent = peso(sum('BDO'));
+  $('#tTotal').textContent = peso(sum('Cash') + sum('GCash') + sum('BDO')); $('#tPaid').textContent = paid.length + '/' + live.length;
 }
 function staffChoices() { return (cfg.staff && cfg.staff.length ? cfg.staff : recentStaff).slice(0, 12); }
 const addOptions = '<option value="">Choose an extra…</option>' + GROUPS.slice().sort((a, b) => (b.addon ? 1 : 0) - (a.addon ? 1 : 0)).map(g => `<optgroup label="${esc(g.name)}">` +
@@ -183,7 +183,7 @@ function render() {
       <p class="lbl">Staff</p><div class="chips">${staffChoices().map(s => `<button class="chip" data-f="staff" data-v="${esc(s)}" aria-pressed="${r.staff === s}">${esc(s)}</button>`).join('')}
         <button class="chip" data-f="staff-other">Other…</button></div>
       <div class="row" data-other hidden style="margin-top:8px"><input class="t" data-staffin placeholder="Staff name" value="${esc(r.staff)}"><button class="chip" data-staffsave>Save</button></div>
-      <p class="lbl">Payment</p><div class="chips">${(cfg.payments || ['Cash','GCash']).map(p => `<button class="chip" data-f="payment" data-v="${p}" aria-pressed="${r.payment === p}">${p}</button>`).join('')}
+      <p class="lbl">Payment</p><div class="chips">${(cfg.payments || ['Cash','GCash','BDO']).map(p => `<button class="chip" data-f="payment" data-v="${p}" aria-pressed="${r.payment === p}">${p}</button>`).join('')}
         <button class="chip" data-f="payment" data-v="" aria-pressed="${!r.payment}">Not paid</button></div>
       <p class="lbl">Add to order</p><div class="row"><select class="t" data-addsel>${addOptions}</select><button class="chip" data-addbtn>Add</button></div>
       <p class="lbl">Amount (₱)</p><div class="row"><input class="t" data-price type="number" inputmode="numeric" min="0" step="1" value="${r.price}"><button class="chip" data-pricesave>Save</button></div>

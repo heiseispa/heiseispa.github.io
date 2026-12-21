@@ -11,7 +11,7 @@ const OPEN_HOUR = 12, CLOSE_HOUR = 23;
 const CAPACITY = { bed: 6, seat: 6, staff: 9 };
 // Staff names for the Staff dropdown, e.g. ['Ana', 'Joy', 'Mae']. Leave empty to type names freely.
 const STAFF_NAMES = [];
-const PAYMENT_TYPES = ['Cash', 'GCash'];
+const PAYMENT_TYPES = ['Cash', 'GCash', 'BDO'];
 const STAFF_PIN = '';  // PIN for the staff page (heiseispa.github.io/desk.html), e.g. '4821'. Empty = staff page is off.
 const KEEP_DAYS = 3;   // day tabs older than this many days are moved into the logbook every night
 // =====================================
@@ -214,7 +214,7 @@ function fixAllTabs() {
   installArchiveTrigger();
 }
 
-/** "Overview" tab: earnings for one day (today by default), split Cash / GCash, and per staff. */
+/** "Overview" tab: earnings for one day (today by default), split Cash / GCash / BDO, and per staff. */
 function makeOverviewTab() {
   const ss = SpreadsheetApp.getActive();
   ss.setSpreadsheetTimeZone(TIMEZONE);
@@ -224,24 +224,25 @@ function makeOverviewTab() {
   const T = '"\'"&TEXT($B$2,"yyyy-mm-dd")&" "&CHOOSE(WEEKDAY($B$2),"Sun","Mon","Tue","Wed","Thu","Fri","Sat")&"\'!"';
   const col = c => 'INDIRECT(' + T + '&"' + c + '2:' + c + '")';
   const KEY = 'TEXT($B$2,"yyyy-mm-dd")&" "&CHOOSE(WEEKDAY($B$2),"Sun","Mon","Tue","Wed","Thu","Fri","Sat")';
-  const old = n => 'IFERROR(VLOOKUP(' + KEY + ',\'Daily totals\'!A:H,' + n + ',FALSE),0)'; // archived days
+  const old = n => 'IFERROR(VLOOKUP(' + KEY + ',\'Daily totals\'!A:I,' + n + ',FALSE),0)'; // archived days
   const sumPay = (t, n) => '=IFERROR(SUMIFS(' + col('I') + ',' + col('F') + ',"' + t + '")+0*ROWS(' + col('A') + '),' + old(n) + ')';
   sh.getRange('A1').setValue('Overview').setFontSize(18).setFontWeight('bold');
   sh.getRange('A2:B2').setValues([['Day', '']]);
   sh.getRange('B2').setFormula('=TODAY()').setNumberFormat('ddd, mmm d, yyyy').setBackground('#FFF4D6');
   sh.getRange('C2').setValue('← type another date to see that day').setFontColor('#888888');
-  sh.getRange('A4:B9').setValues([['Total earned', ''], ['Cash', ''], ['GCash', ''], ['Customers paid', ''], ['Not paid yet', ''], ['Cancelled / No-show', '']]);
-  sh.getRange('B4').setFormula('=B5+B6');
+  sh.getRange('A4:B10').setValues([['Total earned', ''], ['Cash', ''], ['GCash', ''], ['BDO bank transfer', ''], ['Customers paid', ''], ['Not paid yet', ''], ['Cancelled / No-show', '']]);
+  sh.getRange('B4').setFormula('=B5+B6+B7');
   sh.getRange('B5').setFormula(sumPay('Cash', 3));
   sh.getRange('B6').setFormula(sumPay('GCash', 4));
-  sh.getRange('B7').setFormula('=IFERROR(COUNTIF(' + col('F') + ',"?*"),' + old(5) + ')');
-  sh.getRange('B8').setFormula('=IFERROR(COUNTIFS(' + col('B') + ',"?*",' + col('F') + ',"",' + col('D') + ',"<>Cancelled",' + col('D') + ',"<>No-show"),' + old(8) + ')');
-  sh.getRange('B9').setFormula('=IFERROR(COUNTIF(' + col('D') + ',"Cancelled")+COUNTIF(' + col('D') + ',"No-show"),' + old(6) + '+' + old(7) + ')');
-  sh.getRange('B4:B6').setNumberFormat('₱#,##0');
+  sh.getRange('B7').setFormula(sumPay('BDO', 5));
+  sh.getRange('B8').setFormula('=IFERROR(COUNTIF(' + col('F') + ',"?*"),' + old(6) + ')');
+  sh.getRange('B9').setFormula('=IFERROR(COUNTIFS(' + col('B') + ',"?*",' + col('F') + ',"",' + col('D') + ',"<>Cancelled",' + col('D') + ',"<>No-show"),' + old(9) + ')');
+  sh.getRange('B10').setFormula('=IFERROR(COUNTIF(' + col('D') + ',"Cancelled")+COUNTIF(' + col('D') + ',"No-show"),' + old(7) + '+' + old(8) + ')');
+  sh.getRange('B4:B7').setNumberFormat('₱#,##0');
   sh.getRange('A4:B4').setFontWeight('bold').setFontSize(16);
-  sh.getRange('A11').setValue('By staff').setFontSize(15).setFontWeight('bold');
-  sh.getRange('A12').setFormula('=IFERROR(QUERY(INDIRECT(' + T + '&"A1:I"),"select E, count(B), sum(I) where F <> \'\' and E <> \'\' group by E label E \'Staff\', count(B) \'Customers\', sum(I) \'Earned\'",1),IF(ISERROR(ROWS(' + col('A') + ')),"Archived day: see its Log tab","No paid bookings with a staff name yet"))');
-  sh.getRange('C13:C40').setNumberFormat('₱#,##0');
+  sh.getRange('A12').setValue('By staff').setFontSize(15).setFontWeight('bold');
+  sh.getRange('A13').setFormula('=IFERROR(QUERY(INDIRECT(' + T + '&"A1:I"),"select E, count(B), sum(I) where F <> \'\' and E <> \'\' group by E label E \'Staff\', count(B) \'Customers\', sum(I) \'Earned\'",1),IF(ISERROR(ROWS(' + col('A') + ')),"Archived day: see its Log tab","No paid bookings with a staff name yet"))');
+  sh.getRange('C14:C40').setNumberFormat('₱#,##0');
   sh.getRange('A:C').setFontSize(13).setVerticalAlignment('middle');
   sh.setColumnWidth(1, 160); sh.setColumnWidth(2, 140); sh.setColumnWidth(3, 120);
   sh.setRowHeights(1, 40, 36);
@@ -272,9 +273,9 @@ function archiveOldDays() {
       }
       // 2. daily totals
       const paid = rows.filter(r => r[5] !== ''), sum = t => paid.filter(r => r[5] === t).reduce((a, r) => a + (Number(r[8]) || 0), 0);
-      const cash = sum('Cash'), gcash = sum('GCash');
+      const cash = sum('Cash'), gcash = sum('GCash'), bdo = sum('BDO');
       const totals = totalsTab();
-      totals.appendRow([date + ' ' + day, cash + gcash, cash, gcash, paid.length,
+      totals.appendRow([date + ' ' + day, cash + gcash + bdo, cash, gcash, bdo, paid.length,
         rows.filter(r => r[3] === 'No-show').length, rows.filter(r => r[3] === 'Cancelled').length,
         rows.filter(r => r[5] === '' && r[3] !== 'Cancelled' && r[3] !== 'No-show').length]);
       // 3. remove the day tab
@@ -296,14 +297,24 @@ function logTab(name) {
 
 function totalsTab() {
   const ss = SpreadsheetApp.getActive();
-  let sh = ss.getSheetByName('Daily totals'); if (sh) return sh;
+  let sh = ss.getSheetByName('Daily totals');
+  if (sh) {
+    // Older sheets had no BDO column: add it after GCash.
+    if (sh.getRange('E1').getValue() !== 'BDO') {
+      sh.insertColumnAfter(4);
+      sh.getRange('E1').setValue('BDO').setFontWeight('bold').setBackground('#1C1A18').setFontColor('#FBFAF7');
+      if (sh.getLastRow() > 1) sh.getRange(2, 5, sh.getLastRow() - 1, 1).setValue(0);
+      sh.getRange('E:E').setNumberFormat('₱#,##0');
+    }
+    return sh;
+  }
   sh = ss.insertSheet('Daily totals', Math.min(1, ss.getSheets().length));
-  sh.getRange(1, 1, 1, 8).setValues([['Date', 'Total', 'Cash', 'GCash', 'Customers paid', 'No-shows', 'Cancelled', 'Not marked paid']])
+  sh.getRange(1, 1, 1, 9).setValues([['Date', 'Total', 'Cash', 'GCash', 'BDO', 'Customers paid', 'No-shows', 'Cancelled', 'Not marked paid']])
     .setFontWeight('bold').setBackground('#1C1A18').setFontColor('#FBFAF7').setWrap(true);
   sh.setFrozenRows(1); sh.setFrozenColumns(1);
-  sh.getRange('B:D').setNumberFormat('₱#,##0');
-  sh.getRange('A:H').setFontSize(13);
-  [120, 90, 90, 90, 90, 80, 80, 90].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+  sh.getRange('B:E').setNumberFormat('₱#,##0');
+  sh.getRange('A:I').setFontSize(13);
+  [120, 90, 90, 90, 90, 90, 80, 80, 90].forEach((w, i) => sh.setColumnWidth(i + 1, w));
   return sh;
 }
 
