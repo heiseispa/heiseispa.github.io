@@ -48,6 +48,17 @@ main{padding:12px 0 110px}
 .row{display:flex;gap:8px;align-items:center}
 input.t{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%;font-size:16px}
 .meta{font-size:14px;color:var(--muted);margin-top:10px}
+.cart{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.cart .it{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-bottom:1px solid var(--line)}
+.cart .it span{flex:1;min-width:0;font-size:15px}.cart .it small{display:block;color:var(--muted);font-size:13px}
+.cart .it b{font-weight:600;white-space:nowrap}
+.cart .x{width:44px;height:44px;border:none;background:none;font-size:22px;color:var(--muted);flex-shrink:0}
+.cart select{border:none;border-bottom:1px solid var(--line);border-radius:0;width:100%;min-height:48px;padding:0 12px;font-size:16px;background:#fff;color:var(--accent)}
+.cart .sum{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#F3F0EB;font-size:15px}
+.cart .sum b{font-size:18px}
+.cart .act{display:flex;gap:8px;padding:10px 12px;background:#F3F0EB;border-top:1px solid var(--line)}
+.cart .act .chip{flex:1}.cart .act .go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.cart .msg{padding:8px 12px;font-size:14px;color:var(--accent)}
 .meta a{color:var(--ink)}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;min-height:56px;padding:0 28px;border:none;border-radius:99px;background:var(--accent);color:#fff;font-size:17px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 .sheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.4);display:none;align-items:flex-end}
@@ -162,7 +173,7 @@ function totals() {
   $('#tTotal').textContent = peso(sum('Cash') + sum('GCash') + sum('BDO')); $('#tPaid').textContent = paid.length + '/' + live.length;
 }
 function staffChoices() { return (cfg.staff && cfg.staff.length ? cfg.staff : recentStaff).slice(0, 12); }
-const addOptions = '<option value="">Choose an extra…</option>' + GROUPS.slice().sort((a, b) => (b.addon ? 1 : 0) - (a.addon ? 1 : 0)).map(g => `<optgroup label="${esc(g.name)}">` +
+const addOptions = '<option value="">+ Add a service or extra…</option>' + GROUPS.slice().sort((a, b) => (b.addon ? 1 : 0) - (a.addon ? 1 : 0)).map(g => `<optgroup label="${esc(g.name)}">` +
   g.items.map(s => `<option value="${s.id}">${esc(s.name)} · ${peso(s.price)}</option>`).join('') + '</optgroup>').join('');
 function render() {
   totals();
@@ -183,13 +194,59 @@ function render() {
       <p class="lbl">Staff</p><div class="chips">${staffChoices().map(s => `<button class="chip" data-f="staff" data-v="${esc(s)}" aria-pressed="${r.staff === s}">${esc(s)}</button>`).join('')}
         <button class="chip" data-f="staff-other">Other…</button></div>
       <div class="row" data-other hidden style="margin-top:8px"><input class="t" data-staffin placeholder="Staff name" value="${esc(r.staff)}"><button class="chip" data-staffsave>Save</button></div>
+      <p class="lbl">Order</p>${cartHtml(r)}
+      <p class="lbl">Amount to pay (₱) · change only for a discount</p><div class="row"><input class="t" data-price type="number" inputmode="numeric" min="0" step="1" value="${r.price}"><button class="chip" data-pricesave>Save</button></div>
       <p class="lbl">Payment</p><div class="chips">${(cfg.payments || ['Cash','GCash','BDO']).map(p => `<button class="chip" data-f="payment" data-v="${p}" aria-pressed="${r.payment === p}">${p}</button>`).join('')}
         <button class="chip" data-f="payment" data-v="" aria-pressed="${!r.payment}">Not paid</button></div>
-      <p class="lbl">Add to order</p><div class="row"><select class="t" data-addsel>${addOptions}</select><button class="chip" data-addbtn>Add</button></div>
-      <p class="lbl">Amount (₱)</p><div class="row"><input class="t" data-price type="number" inputmode="numeric" min="0" step="1" value="${r.price}"><button class="chip" data-pricesave>Save</button></div>
       <p class="meta">${r.mobile ? `<a href="tel:${esc(r.mobile.replace(/[^0-9+]/g,''))}">Call ${esc(r.mobile)}</a> · ` : ''}${esc(r.length)}${r.note ? ' · Note: ' + esc(r.note) : ''}</p>
     </div>
   </div>`).join('');
+}
+/* ---------- order "cart": edit a booking's services ---------- */
+let cart = null; // { id, items:[{name,price,min,res}], orig, msg } for the open card only
+function parseLen(t) { t = String(t); let m = 0; const h = t.match(/([\d.]+)\s*hr/), n = t.match(/(\d+)\s*min/); if (h) m += Number(h[1]) * 60; if (n) m += Number(n[1]); return Math.round(m); }
+function lenStr(m) { if (m < 60) return m + ' mins'; const h = Math.floor(m / 60), r = m % 60; return h + (h > 1 ? ' hrs' : ' hr') + (r ? ' ' + r + ' mins' : ''); }
+// Turn the Service text ("Koshi Seitai + Hot stone") back into items using the menu.
+function itemsOf(r) {
+  const items = String(r.service).split(' + ').map(n => n.trim()).filter(Boolean).map(n => {
+    const s = ALL.find(x => x.name === n); if (s) return { name: n, price: s.price, min: s.min, res: s.res };
+    const sh = n.endsWith(' (1 hr)') && ALL.find(x => x.name === n.slice(0, -7)); if (sh) return { name: n, price: 499, min: 60, res: sh.res };
+    return { name: n, price: null, min: null, res: 'bed' };
+  });
+  if (!items.length) items.push({ name: 'Service', price: null, min: null, res: 'bed' });
+  const unk = items.filter(x => x.price === null), known = items.filter(x => x.price !== null);
+  const totalMin = r.min || parseLen(r.length);
+  unk.forEach((x, i) => { // unknown names: give them whatever price/time is left over
+    x.price = i ? 0 : Math.max(0, r.price - known.reduce((t, k) => t + k.price, 0));
+    x.min = i ? 0 : Math.max(0, totalMin - known.reduce((t, k) => t + k.min, 0));
+  });
+  return items;
+}
+function getCart(r) { if (!cart || cart.id !== r.id) { const items = itemsOf(r); cart = { id: r.id, items, orig: JSON.stringify(items), msg: '' }; } return cart; }
+function cartHtml(r) {
+  const c = getCart(r), total = c.items.reduce((t, x) => t + x.price, 0), mins = c.items.reduce((t, x) => t + x.min, 0);
+  const changed = JSON.stringify(c.items) !== c.orig;
+  return `<div class="cart">${c.items.map((x, i) => `<div class="it"><span>${esc(x.name)}<small>${x.min ? lenStr(x.min) : ''}</small></span><b>${peso(x.price)}</b>
+      <button class="x" data-rm="${i}" aria-label="Remove ${esc(x.name)}">×</button></div>`).join('')}
+    <select data-addsel aria-label="Add a service or extra">${addOptions}</select>
+    ${c.msg ? `<div class="msg">${esc(c.msg)}</div>` : ''}
+    <div class="sum"><span>${c.items.length} item${c.items.length > 1 ? 's' : ''} · ${lenStr(mins)}</span><b>Total ${peso(total)}</b></div>
+    ${changed ? `<div class="act"><button class="chip" data-cartundo>Undo changes</button><button class="chip go" data-cartsave>Save order</button></div>` : ''}</div>`;
+}
+async function saveCart(id) {
+  const r = rows.find(x => x.id === id), c = cart; if (!r || !c || c.id !== id) return;
+  const before = Object.assign({}, r), total = c.items.reduce((t, x) => t + x.price, 0), mins = c.items.reduce((t, x) => t + x.min, 0);
+  Object.assign(r, { service: c.items.map(x => x.name).join(' + '), price: total, length: lenStr(mins), min: mins }); cart = null; render();
+  $('#saving').style.display = 'block'; $('#saving').textContent = 'Saving…';
+  try {
+    const j = await api({ action: 'update', date: ymd(day), id, fields: { items: c.items } });
+    if (!j.ok) throw new Error(j.error);
+    if (!j.order) throw new Error('old'); // Code.gs not updated yet: it ignores order changes
+    Object.assign(r, j.order); render(); $('#saving').textContent = 'Saved'; setTimeout(() => $('#saving').style.display = 'none', 900);
+  } catch (e) {
+    Object.assign(r, before); cart = c; c.msg = e.message === 'old' ? 'Not saved: the Google Sheet script needs updating first (ask the owner).' : 'Not saved, try again.'; render();
+    $('#saving').style.display = 'none';
+  }
 }
 async function save(id, fields, shown) {
   const r = rows.find(x => x.id === id); if (!r) return;
@@ -198,10 +255,16 @@ async function save(id, fields, shown) {
   try { const j = await api({ action: 'update', date: ymd(day), id, fields }); if (!j.ok) throw new Error(j.error); $('#saving').textContent = 'Saved'; setTimeout(() => $('#saving').style.display = 'none', 900); }
   catch (e) { Object.assign(r, before); render(); $('#saving').textContent = 'Not saved, try again'; setTimeout(() => $('#saving').style.display = 'none', 2500); }
 }
+$('#list').addEventListener('change', e => {
+  const sel = e.target.closest('[data-addsel]'); if (!sel) return;
+  const card = sel.closest('.card'), s = ALL.find(x => x.id === sel.value); if (!s) return;
+  const c = getCart(rows.find(q => q.id === card.dataset.id));
+  c.items.push({ name: s.name, price: s.price, min: s.min, res: s.res }); c.msg = ''; render();
+});
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { view = b.dataset.view; openId = null; render(); } });
 $('#list').addEventListener('click', e => {
   const card = e.target.closest('.card'); if (!card) return; const id = card.dataset.id;
-  if (e.target.closest('[data-toggle]')) { openId = openId === id ? null : id; render(); return; }
+  if (e.target.closest('[data-toggle]')) { openId = openId === id ? null : id; cart = null; render(); return; }
   const c = e.target.closest('[data-f]');
   if (c) {
     const f = c.dataset.f;
@@ -217,12 +280,10 @@ $('#list').addEventListener('click', e => {
     if (v && !recentStaff.includes(v)) { recentStaff.unshift(v); recentStaff = recentStaff.slice(0, 12); localStorage.setItem('heisei_recent_staff', JSON.stringify(recentStaff)); }
     save(id, { staff: v }); return;
   }
-  if (e.target.closest('[data-addbtn]')) {
-    const s = ALL.find(x => x.id === card.querySelector('[data-addsel]').value); if (!s) return;
-    const r = rows.find(x => x.id === id);
-    save(id, { add: { name: s.name, price: s.price, min: s.min, res: s.res } }, { service: r.service + ' + ' + s.name, price: r.price + s.price });
-    return;
-  }
+  const x = e.target.closest('[data-rm]');
+  if (x) { const c = getCart(rows.find(q => q.id === id)); if (c.items.length > 1) { c.items.splice(Number(x.dataset.rm), 1); c.msg = ''; } else c.msg = 'An order needs at least one item. Add the new one first, then remove this.'; render(); return; }
+  if (e.target.closest('[data-cartundo]')) { cart = null; render(); return; }
+  if (e.target.closest('[data-cartsave]')) { saveCart(id); return; }
   if (e.target.closest('[data-pricesave]')) save(id, { price: Number(card.querySelector('[data-price]').value) || 0 });
 });
 

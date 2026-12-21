@@ -102,7 +102,7 @@ function listDay(date) {
   if (changed) sh.getRange(2, 15, vals.length, 1).setValues(vals.map(r => [r[14]]));
   return vals.filter(r => r[1] !== '').map(r => ({
     id: r[14], time: hm(Number(r[11])), name: r[1], service: r[2], status: r[3], staff: r[4], payment: r[5],
-    mobile: String(r[6]), length: r[7], price: Number(r[8]) || 0, note: r[9], start: Number(r[11])
+    mobile: String(r[6]), length: r[7], price: Number(r[8]) || 0, note: r[9], start: Number(r[11]), min: Number(r[12]) || 0
   }));
 }
 
@@ -116,6 +116,20 @@ function updateRow(date, id, f) {
   if ('staff' in f) sh.getRange(row, C.staff).setValue(clean(f.staff, 40));
   if ('payment' in f && (f.payment === '' || PAYMENT_TYPES.indexOf(f.payment) > -1)) sh.getRange(row, C.pay).setValue(f.payment);
   if ('price' in f && Number(f.price) >= 0) sh.getRange(row, C.price).setValue(Number(f.price));
+  if (Array.isArray(f.items) && f.items.length && f.items.length <= 12) {   // order edited at the desk (cart): replace the whole order
+    const items = f.items.map(x => ({ name: clean(x.name, 80), price: Math.max(0, Number(x.price) || 0), min: Math.max(0, Math.min(240, Number(x.min) || 0)), res: x.res === 'seat' ? 'seat' : 'bed' })).filter(x => x.name);
+    if (!items.length) return { ok: false, error: 'empty order' };
+    let off = 0; const segs = [];
+    items.forEach(x => { if (!x.min) return; const last = segs[segs.length - 1];
+      if (last && last.res === x.res) last.min += x.min; else segs.push({ res: x.res, off, min: x.min }); off += x.min; });
+    const total = items.reduce((t, x) => t + x.price, 0), mins = Math.max(off, 10);
+    sh.getRange(row, 3).setValue(items.map(x => x.name).join(' + '));
+    sh.getRange(row, C.price).setValue(total);
+    sh.getRange(row, 8).setValue(lenText(mins));
+    sh.getRange(row, 13).setValue(mins);
+    sh.getRange(row, 14).setValue(segs.length ? segs.map(s => s.res + ':' + s.off + ':' + s.min).join('|') : 'bed:0:' + mins);
+    return { ok: true, order: { service: items.map(x => x.name).join(' + '), price: total, length: lenText(mins), min: mins } };
+  }
   if (f.add && f.add.name) {   // extra item added at the desk: append to service, price and time
     const r = sh.getRange(row, 1, 1, HEADERS.length).getValues()[0];
     const add = { name: clean(f.add.name, 80), price: Math.max(0, Number(f.add.price) || 0), min: Math.max(0, Math.min(180, Number(f.add.min) || 0)), res: f.add.res === 'seat' ? 'seat' : 'bed' };
@@ -326,7 +340,7 @@ function installArchiveTrigger() {
 }
 
 function hm(mins) { const h = Math.floor(mins / 60), m = mins % 60; return (h % 12 || 12) + ':' + ('0' + m).slice(-2) + ' ' + (h < 12 ? 'AM' : 'PM'); }
-function lenText(m) { return m < 60 ? m + ' mins' : (m === 60 ? '1 hr' : (m / 60) + ' hrs'); }
+function lenText(m) { if (m < 60) return m + ' mins'; if (m === 60) return '1 hr'; if (m % 30 === 0) return (m / 60) + ' hrs'; const h = Math.floor(m / 60); return h + (h > 1 ? ' hrs ' : ' hr ') + (m % 60) + ' mins'; }
 function clean(v, n) { return String(v || '').replace(/^[=+\-@]+/, '').trim().slice(0, n); }
 function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
