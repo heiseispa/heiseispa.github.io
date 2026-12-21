@@ -3,6 +3,8 @@
 // Paste the Web app URL from Google Apps Script here (see SETUP.md). Leave empty for preview mode.
 const BOOKING_URL = 'https://script.google.com/macros/s/AKfycbxytMGe5E0kotkWjwTSRqK5nw4Ad6sEH6b57mEP7-AKZkAZ3IqMFAR42gI9ir1Cs_5f3g/exec';
 const OPEN_HOUR = 12, CLOSE_HOUR = 23;   // 12 PM to 11 PM
+// Special days: latest start hour (24h) for that date only, e.g. holidays. Delete old lines any time.
+const LAST_CALL = { '2026-12-21': 20 };  // Mon Dec 21 holiday: last call 8 PM
 const DAYS_AHEAD = 14;                    // how many days customers can book ahead
 const CAPACITY = { bed: 6, seat: 6, staff: 9 }; // massage beds, foot spa seats, staff on duty
 
