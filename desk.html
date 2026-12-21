@@ -58,6 +58,7 @@ input.t{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radiu
 .cart .sum b{font-size:18px}
 .cart .act{display:flex;gap:8px;padding:10px 12px;background:#F3F0EB;border-top:1px solid var(--line)}
 .cart .act .chip{flex:1}.cart .act .go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.chip.sm{min-height:36px;padding:0 10px;font-size:13px}
 .cart .msg{padding:8px 12px;font-size:14px;color:var(--accent)}
 .meta a{color:var(--ink)}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;min-height:56px;padding:0 28px;border:none;border-radius:99px;background:var(--accent);color:#fff;font-size:17px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.2)}
@@ -178,7 +179,7 @@ const addOptions = '<option value="">+ Add a service or extra…</option>' + GRO
 function render() {
   totals();
   $('#tabs').innerHTML = VIEWS.map(([k, label, f]) => `<button role="tab" data-view="${k}" aria-selected="${view === k}">${label} (${rows.filter(f).length})</button>`).join('');
-  const shown = rows.filter(VIEWS.find(v => v[0] === view)[2]);
+  const shown = rows.filter(VIEWS.find(v => v[0] === view)[2]).sort((a, b) => (a.start || 0) - (b.start || 0));
   if (!shown.length) { $('#list').innerHTML = `<p class="empty">${!rows.length ? 'No bookings for this day yet.' : view === 'active' ? 'All done for now.' : 'Nothing here.'}</p>`; return; }
   $('#list').innerHTML = shown.map(r => `
   <div class="card ${esc(r.status)} ${openId === r.id ? 'open' : ''}" data-id="${esc(r.id)}">
@@ -194,7 +195,8 @@ function render() {
       <p class="lbl">Staff</p><div class="chips">${staffChoices().map(s => `<button class="chip" data-f="staff" data-v="${esc(s)}" aria-pressed="${r.staff === s}">${esc(s)}</button>`).join('')}
         <button class="chip" data-f="staff-other">Other…</button></div>
       <div class="row" data-other hidden style="margin-top:8px"><input class="t" data-staffin placeholder="Staff name" value="${esc(r.staff)}"><button class="chip" data-staffsave>Save</button></div>
-      <p class="lbl">Order</p>${cartHtml(r)}
+      <p class="lbl">Start time</p><div class="row"><input class="t" data-start type="time" step="600" value="${String(Math.floor((r.start || 0) / 60)).padStart(2, '0')}:${String((r.start || 0) % 60).padStart(2, '0')}"><button class="chip" data-startsave>Save</button></div>
+      <p class="lbl">Order</p>${openId === r.id ? cartHtml(r) : ''}
       <p class="lbl">Amount to pay (₱) · change only for a discount</p><div class="row"><input class="t" data-price type="number" inputmode="numeric" min="0" step="1" value="${r.price}"><button class="chip" data-pricesave>Save</button></div>
       <p class="lbl">Payment</p><div class="chips">${(cfg.payments || ['Cash','GCash','BDO']).map(p => `<button class="chip" data-f="payment" data-v="${p}" aria-pressed="${r.payment === p}">${p}</button>`).join('')}
         <button class="chip" data-f="payment" data-v="" aria-pressed="${!r.payment}">Not paid</button></div>
@@ -222,12 +224,16 @@ function itemsOf(r) {
   });
   return items;
 }
+// Menu item behind a cart line, only for massages that also come as "1 hr for ₱499".
+function baseOf(x) { const n = x.name.endsWith(' (1 hr)') ? x.name.slice(0, -7) : x.name, s = ALL.find(q => q.name === n); return s && s.short ? s : null; }
 function getCart(r) { if (!cart || cart.id !== r.id) { const items = itemsOf(r); cart = { id: r.id, items, orig: JSON.stringify(items), msg: '' }; } return cart; }
 function cartHtml(r) {
   const c = getCart(r), total = c.items.reduce((t, x) => t + x.price, 0), mins = c.items.reduce((t, x) => t + x.min, 0);
   const changed = JSON.stringify(c.items) !== c.orig;
-  return `<div class="cart">${c.items.map((x, i) => `<div class="it"><span>${esc(x.name)}<small>${x.min ? lenStr(x.min) : ''}</small></span><b>${peso(x.price)}</b>
-      <button class="x" data-rm="${i}" aria-label="Remove ${esc(x.name)}">×</button></div>`).join('')}
+  return `<div class="cart">${c.items.map((x, i) => { const base = baseOf(x); return `<div class="it"><span>${esc(x.name)}<small>${x.min ? lenStr(x.min) : ''}</small>${base ? `<span class="chips" style="margin-top:6px">
+        <button class="chip sm" data-len="${i}" data-v="full" aria-pressed="${x.name === base.name}">${lenStr(base.min)} · ${peso(base.price)}</button>
+        <button class="chip sm" data-len="${i}" data-v="short" aria-pressed="${x.name !== base.name}">1 hr · ₱499</button></span>` : ''}</span><b>${peso(x.price)}</b>
+      <button class="x" data-rm="${i}" aria-label="Remove ${esc(x.name)}">×</button></div>`; }).join('')}
     <select data-addsel aria-label="Add a service or extra">${addOptions}</select>
     ${c.msg ? `<div class="msg">${esc(c.msg)}</div>` : ''}
     <div class="sum"><span>${c.items.length} item${c.items.length > 1 ? 's' : ''} · ${lenStr(mins)}</span><b>Total ${peso(total)}</b></div>
@@ -282,6 +288,13 @@ $('#list').addEventListener('click', e => {
   }
   const x = e.target.closest('[data-rm]');
   if (x) { const c = getCart(rows.find(q => q.id === id)); if (c.items.length > 1) { c.items.splice(Number(x.dataset.rm), 1); c.msg = ''; } else c.msg = 'An order needs at least one item. Add the new one first, then remove this.'; render(); return; }
+  const ln = e.target.closest('[data-len]');
+  if (ln) { const c = getCart(rows.find(q => q.id === id)), x = c.items[Number(ln.dataset.len)], s = baseOf(x);
+    Object.assign(x, ln.dataset.v === 'short' ? { name: s.name + ' (1 hr)', price: 499, min: 60 } : { name: s.name, price: s.price, min: s.min }); render(); return; }
+  if (e.target.closest('[data-startsave]')) {
+    const v = card.querySelector('[data-start]').value; if (!v) return; const [h, m] = v.split(':').map(Number), st = h * 60 + m;
+    save(id, { start: st }, { start: st, time: '' }); return;
+  }
   if (e.target.closest('[data-cartundo]')) { cart = null; render(); return; }
   if (e.target.closest('[data-cartsave]')) { saveCart(id); return; }
   if (e.target.closest('[data-pricesave]')) save(id, { price: Number(card.querySelector('[data-price]').value) || 0 });
@@ -292,7 +305,7 @@ let W = { short: false, guests: 1 };
 $('#wsvc').innerHTML = GROUPS.map(g => `<optgroup label="${esc(g.name)}">` + g.items.map(s => `<option value="${s.id}">${esc(s.name)} · ${s.min < 60 ? s.min + ' mins' : s.min / 60 + ' hr'} · ${peso(s.price)}</option>`).join('') + '</optgroup>').join('');
 function wRender() {
   const s = ALL.find(x => x.id === $('#wsvc').value);
-  $('#wshortbox').hidden = !s.short;
+  $('#wshortbox').hidden = !s.short; $('[data-wlen=full]').textContent = (s.min < 60 ? s.min + ' mins' : lenStr(s.min)) + ' · ' + peso(s.price);
   document.querySelectorAll('[data-wlen]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.wlen === 'short') === W.short));
   $('#wguests').innerHTML = [1,2,3,4].map(n => `<button class="chip" data-wg="${n}" aria-pressed="${W.guests === n}">${n}</button>`).join('');
 }

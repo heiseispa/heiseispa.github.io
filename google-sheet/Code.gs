@@ -113,6 +113,11 @@ function updateRow(date, id, f) {
   const i = ids.indexOf(id); if (i < 0) return { ok: false, error: 'not found' };
   const row = i + 2;
   if ('status' in f && ['Booked', 'Arrived', 'Done', 'No-show', 'Cancelled'].indexOf(f.status) > -1) sh.getRange(row, C.status).setValue(f.status);
+  if ('start' in f) {   // staff moved the start time
+    const st = Math.round(Number(f.start));
+    if (!(st >= 0 && st < 24 * 60) || st % 5) return { ok: false, error: 'bad time' };
+    sh.getRange(row, 1).setValue(hm(st)); sh.getRange(row, C.start).setValue(st);
+  }
   if ('staff' in f) sh.getRange(row, C.staff).setValue(clean(f.staff, 40));
   if ('payment' in f && (f.payment === '' || PAYMENT_TYPES.indexOf(f.payment) > -1)) sh.getRange(row, C.pay).setValue(f.payment);
   if ('price' in f && Number(f.price) >= 0) sh.getRange(row, C.price).setValue(Number(f.price));
