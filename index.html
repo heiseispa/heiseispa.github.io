@@ -150,7 +150,6 @@ footer{padding:40px 0 10px;font-size:13px;color:var(--muted);text-align:center}
 <!-- SERVICES -->
 <section id="v-services" class="view"><div class="wrap">
   <div class="page-head"><h1>Our services</h1></div>
-  <p class="note">Every massage is also available as a 1 hour session for ₱499.</p>
   <div id="svc-list"></div>
 </div></section>
 
@@ -267,9 +266,7 @@ function renderStep() {
       `<div class="opts">` +
       mainGroups.map(g => `<p class="opt-group">${esc(g.name)}</p>` + g.items.map(s =>
         `<button class="opt" data-svc="${s.id}" aria-pressed="${!!B.svc && B.svc.id === s.id}"><span>${esc(s.name)}</span><small>${len(s.min)} · ${peso(s.price)}</small></button>`).join('')).join('') +
-      `</div>` + (B.svc && B.svc.short ? `<div class="lenbox"><p style="margin:0 0 10px">How long for ${esc(B.svc.name)}?</p><div class="opts">
-        <button class="opt" data-len="full" aria-pressed="${!B.short}"><span>${len(B.svc.min)}</span><small>${peso(B.svc.price)}</small></button>
-        <button class="opt" data-len="short" aria-pressed="${B.short}"><span>1 hr</span><small>₱499</small></button></div></div>` : '') +
+      `</div>` +
       (canHaveSecond() ? `<div class="lenbox"><p style="margin:0">Add a foot spa or nail service after <span class="muted">(optional)</span></p><div class="opts" style="flex-direction:column">` +
         seconds.map(s => `<button class="opt add" data-second="${s.id}" aria-pressed="${B.second === s.id}"><span>${B.second === s.id ? '✓ ' : '+ '}${esc(s.name)}</span><small>${len(s.min)} · ${peso(s.price)}</small></button>`).join('') + `</div></div>` : '') +
       `<div class="lenbox"><p style="margin:0">Add-ons <span class="muted">(optional, pick any)</span></p><div class="opts" style="flex-direction:column">` +
@@ -282,7 +279,6 @@ function renderStep() {
     el.querySelectorAll('[data-svc]').forEach(b => b.onclick = () => {
       const s = ALL.find(x => x.id === b.dataset.svc);
       B.svc = B.svc && B.svc.id === s.id ? null : s; B.short = false; B.time = null; if (!canHaveSecond()) B.second = null; renderStep();
-      const lb = B.svc && B.svc.short && document.querySelector('.lenbox'); if (lb) lb.scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
     el.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { B.short = b.dataset.len === 'short'; B.time = null; renderStep(); });
     el.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {

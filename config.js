@@ -22,23 +22,23 @@ const PHOTOS = [
 const SLIDE_SECONDS = 4.5;
 
 // res: 'bed' = massage bed, 'seat' = foot spa / nail seat. min = minutes.
-// short: true means the "1 hour for ₱499" option is offered.
+// Each package has a fixed length and price (no 1 hr / longer choice).
 const GROUPS = [
  { name: 'Best seller', items: [
   { id:'zhen', name:'Zhen Shin Seitai', desc:'Full body massage', min:60, price:499, res:'bed' } ]},
  { name: 'Regular', items: [
-  { id:'koshi', name:'Koshi Seitai', desc:'Full body massage, focus on back and hips', min:90, price:699, res:'bed', short:true },
-  { id:'senaka', name:'Senaka Seitai', desc:'Full body massage, focus on back and shoulders', min:90, price:699, res:'bed', short:true },
-  { id:'ashite', name:'Ashi-te Reflex', desc:'Full body massage + hand and foot reflex', min:90, price:699, res:'bed', short:true },
-  { id:'ventoza', name:'Ventoza Seitai', desc:'Full body massage + ventosa', min:90, price:799, res:'bed', short:true },
-  { id:'kazan', name:'Kazan Hot Stone', desc:'Full body massage + volcanic hot stone', min:90, price:799, res:'bed', short:true },
-  { id:'take', name:'Take Bamboo', desc:'Full body massage + bamboo', min:90, price:799, res:'bed', short:true } ]},
+  { id:'koshi', name:'Koshi Seitai', desc:'Full body massage, focus on back and hips', min:90, price:699, res:'bed' },
+  { id:'senaka', name:'Senaka Seitai', desc:'Full body massage, focus on back and shoulders', min:90, price:699, res:'bed' },
+  { id:'ashite', name:'Ashi-te Reflex', desc:'Full body massage + hand and foot reflex', min:90, price:699, res:'bed' },
+  { id:'ventoza', name:'Ventoza Seitai', desc:'Full body massage + ventosa', min:90, price:799, res:'bed' },
+  { id:'kazan', name:'Kazan Hot Stone', desc:'Full body massage + volcanic hot stone', min:90, price:799, res:'bed' },
+  { id:'take', name:'Take Bamboo', desc:'Full body massage + bamboo', min:90, price:799, res:'bed' } ]},
  { name: 'Premium care', items: [
-  { id:'kami', name:'Kami & Hada Seitai', desc:'Full body massage + hair spa + body scrub', min:120, price:1199, res:'bed', short:true } ]},
+  { id:'kami', name:'Kami & Hada Seitai', desc:'Full body massage + hair spa + body scrub', min:120, price:1199, res:'bed' } ]},
  { name: 'Special', items: [
-  { id:'sauna', name:'Sauna Seitai', desc:'Full body massage + sauna', min:120, price:1199, res:'bed', short:true },
-  { id:'air', name:'Air Cupping Seitai', desc:'Full body massage + air cupping', min:90, price:799, res:'bed', short:true },
-  { id:'mimi', name:'Mimi Seitai', desc:'Full body massage + ear candling', min:90, price:799, res:'bed', short:true } ]},
+  { id:'sauna', name:'Sauna Seitai', desc:'Full body massage + sauna', min:120, price:1199, res:'bed' },
+  { id:'air', name:'Air Cupping Seitai', desc:'Full body massage + air cupping', min:90, price:799, res:'bed' },
+  { id:'mimi', name:'Mimi Seitai', desc:'Full body massage + ear candling', min:90, price:799, res:'bed' } ]},
  { name: 'Japanese foot spa', items: [
   { id:'ftrad', name:'Traditional Foot Spa', desc:'Foot spa and scrub with pedicure', min:60, price:400, res:'seat' },
   { id:'frelax', name:'Foot Spa Relaxation', desc:'Foot spa + manicure, pedicure + foot reflex + lemon', min:60, price:499, res:'seat' },
