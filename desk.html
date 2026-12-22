@@ -59,6 +59,8 @@ input.t{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radiu
 .cart .act{display:flex;gap:8px;padding:10px 12px;background:#F3F0EB;border-top:1px solid var(--line)}
 .cart .act .chip{flex:1}.cart .act .go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .chip.sm{min-height:36px;padding:0 10px;font-size:13px}
+.del{margin-top:16px;width:100%;min-height:44px;border:1px solid #C9B9BD;background:#fff;color:#8E2F45;border-radius:6px;font-size:15px}
+.del.sure{background:#8E2F45;color:#fff;border-color:#8E2F45}
 .cart .msg{padding:8px 12px;font-size:14px;color:var(--accent)}
 .meta a{color:var(--ink)}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;min-height:56px;padding:0 28px;border:none;border-radius:99px;background:var(--accent);color:#fff;font-size:17px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.2)}
@@ -168,7 +170,7 @@ async function load(quiet) {
   catch (e) { if (e.message !== 'pin') $('#list').innerHTML = '<p class="empty">Could not load. Check the internet and pull down to refresh.</p>'; }
 }
 function totals() {
-  const paid = rows.filter(r => r.payment), sum = t => paid.filter(r => r.payment === t).reduce((a, r) => a + r.price, 0);
+  const paid = rows.filter(r => r.payment && r.status !== 'Cancelled' && r.status !== 'No-show'), sum = t => paid.filter(r => r.payment === t).reduce((a, r) => a + r.price, 0);
   const live = rows.filter(r => r.status !== 'Cancelled' && r.status !== 'No-show');
   $('#tCash').textContent = peso(sum('Cash')); $('#tG').textContent = peso(sum('GCash')); $('#tBdo').textContent = peso(sum('BDO'));
   $('#tTotal').textContent = peso(sum('Cash') + sum('GCash') + sum('BDO')); $('#tPaid').textContent = paid.length + '/' + live.length;
@@ -198,8 +200,11 @@ function render() {
       <p class="lbl">Start time</p><div class="row"><input class="t" data-start type="time" step="600" value="${String(Math.floor((r.start || 0) / 60)).padStart(2, '0')}:${String((r.start || 0) % 60).padStart(2, '0')}"><button class="chip" data-startsave>Save</button></div>
       <p class="lbl">Order</p>${openId === r.id ? cartHtml(r) : ''}
       <p class="lbl">Amount to pay (₱) · change only for a discount</p><div class="row"><input class="t" data-price type="number" inputmode="numeric" min="0" step="1" value="${r.price}"><button class="chip" data-pricesave>Save</button></div>
+      ${r.status === 'Cancelled' || r.status === 'No-show' ? `<p class="lbl">Payment</p><p class="meta" style="margin:0">No payment is recorded for a ${r.status === 'Cancelled' ? 'cancelled' : 'no-show'} booking.</p>` : `
       <p class="lbl">Payment</p><div class="chips">${(cfg.payments || ['Cash','GCash','BDO']).map(p => `<button class="chip" data-f="payment" data-v="${p}" aria-pressed="${r.payment === p}">${p}</button>`).join('')}
         <button class="chip" data-f="payment" data-v="" aria-pressed="${!r.payment}">Not paid</button></div>
+      `}
+      <button class="del" data-del>Delete booking</button>
       <p class="meta">${r.mobile ? `<a href="tel:${esc(r.mobile.replace(/[^0-9+]/g,''))}">Call ${esc(r.mobile)}</a> · ` : ''}${esc(r.length)}${r.note ? ' · Note: ' + esc(r.note) : ''}</p>
     </div>
   </div>`).join('');
@@ -254,6 +259,13 @@ async function saveCart(id) {
     $('#saving').style.display = 'none';
   }
 }
+async function removeRow(id) {
+  const i = rows.findIndex(x => x.id === id); if (i < 0) return;
+  const gone = rows.splice(i, 1)[0]; openId = null; cart = null; render();
+  $('#saving').style.display = 'block'; $('#saving').textContent = 'Deleting…';
+  try { const j = await api({ action: 'delete', date: ymd(day), id }); if (!j.ok) throw new Error(j.error); $('#saving').textContent = 'Deleted'; setTimeout(() => $('#saving').style.display = 'none', 900); }
+  catch (e) { rows.splice(i, 0, gone); render(); $('#saving').textContent = 'Not deleted. The Sheet script may need updating.'; setTimeout(() => $('#saving').style.display = 'none', 3500); }
+}
 async function save(id, fields, shown) {
   const r = rows.find(x => x.id === id); if (!r) return;
   const before = Object.assign({}, r); Object.assign(r, shown || fields); render();
@@ -279,6 +291,7 @@ $('#list').addEventListener('click', e => {
     const r = rows.find(x => x.id === id);
     if (f === 'staff' && r.staff === c.dataset.v) fields.staff = '';           // tap again to clear
     if (f === 'payment' && c.dataset.v && r.status !== 'Cancelled' && r.status !== 'No-show') fields.status = 'Done'; // paying = done
+    if (f === 'status' && (c.dataset.v === 'Cancelled' || c.dataset.v === 'No-show')) { save(id, fields, { status: c.dataset.v, payment: '' }); return; } // no payment for these
     save(id, fields); return;
   }
   if (e.target.closest('[data-staffsave]')) {
@@ -296,6 +309,11 @@ $('#list').addEventListener('click', e => {
     save(id, { start: st }, { start: st, time: '' }); return;
   }
   if (e.target.closest('[data-cartundo]')) { cart = null; render(); return; }
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = 'Tap again to delete for good'; setTimeout(() => { if (del.isConnected) { del.classList.remove('sure'); del.textContent = 'Delete booking'; } }, 4000); return; }
+    removeRow(id); return;
+  }
   if (e.target.closest('[data-cartsave]')) { saveCart(id); return; }
   if (e.target.closest('[data-pricesave]')) save(id, { price: Number(card.querySelector('[data-price]').value) || 0 });
 });
