@@ -124,7 +124,7 @@ function updateRow(date, id, f) {
     if (!(st >= 0 && st < 24 * 60) || st % 5) return { ok: false, error: 'bad time' };
     sh.getRange(row, 1).setValue(hm(st)); sh.getRange(row, C.start).setValue(st);
   }
-  if ('staff' in f) sh.getRange(row, C.staff).setValue(clean(f.staff, 40));
+  if ('staff' in f) sh.getRange(row, C.staff).setValue(clean(f.staff, 120)); // one or more names, "Ana, Mae"
   if ('payment' in f && (f.payment === '' || PAYMENT_TYPES.indexOf(f.payment) > -1)) sh.getRange(row, C.pay).setValue(f.payment);
   if ('price' in f && Number(f.price) >= 0) sh.getRange(row, C.price).setValue(Number(f.price));
   if (Array.isArray(f.items) && f.items.length && f.items.length <= 12) {   // order edited at the desk (cart): replace the whole order
@@ -168,6 +168,24 @@ function deleteRow(date, id) {
     sh.deleteRow(i + 2);
     return { ok: true };
   } finally { lock.releaseLock(); }
+}
+
+/**
+ * Used by the Overview tab: earnings per staff for one day.
+ * A booking can have more than one staff ("Ana, Mae"): each gets an equal share of its price.
+ * @customfunction
+ */
+function STAFF_EARNINGS(rows) {
+  const t = {};
+  (rows || []).forEach(r => {
+    if (!r[1] || !r[5] || r[3] === 'Cancelled' || r[3] === 'No-show') return; // only paid, real visits
+    const names = String(r[4]).split(',').map(x => x.trim()).filter(Boolean); if (!names.length) return;
+    const share = (Number(r[8]) || 0) / names.length;
+    names.forEach(n => { const k = t[n] || (t[n] = [n, 0, 0]); k[1]++; k[2] += share; });
+  });
+  const out = Object.keys(t).map(k => [t[k][0], t[k][1], Math.round(t[k][2])]).sort((a, b) => b[2] - a[2]);
+  if (!out.length) return 'No paid bookings with a staff name yet';
+  return [['Staff', 'Customers', 'Earned']].concat(out);
 }
 
 function usage(list) {
@@ -279,7 +297,7 @@ function makeOverviewTab() {
   sh.getRange('B4:B7').setNumberFormat('₱#,##0');
   sh.getRange('A4:B4').setFontWeight('bold').setFontSize(16);
   sh.getRange('A12').setValue('By staff').setFontSize(15).setFontWeight('bold');
-  sh.getRange('A13').setFormula('=IFERROR(QUERY(INDIRECT(' + T + '&"A1:I"),"select E, count(B), sum(I) where F <> \'\' and E <> \'\' and D <> \'Cancelled\' and D <> \'No-show\' group by E label E \'Staff\', count(B) \'Customers\', sum(I) \'Earned\'",1),IF(ISERROR(ROWS(' + col('A') + ')),"Archived day: see its Log tab","No paid bookings with a staff name yet"))');
+  sh.getRange('A13').setFormula('=IFERROR(STAFF_EARNINGS(INDIRECT(' + T + '&"A2:I")),IF(ISERROR(ROWS(' + col('A') + ')),"Archived day: see its Log tab","No paid bookings with a staff name yet"))');
   sh.getRange('C14:C40').setNumberFormat('₱#,##0');
   sh.getRange('A:C').setFontSize(13).setVerticalAlignment('middle');
   sh.setColumnWidth(1, 160); sh.setColumnWidth(2, 140); sh.setColumnWidth(3, 120);
