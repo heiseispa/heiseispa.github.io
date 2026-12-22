@@ -199,7 +199,7 @@ function readDay(date) {
   const sh = SpreadsheetApp.getActive().getSheetByName(tabName(date));
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, HEADERS.length).getValues()
-    .filter(r => String(r[3]).toLowerCase().indexOf('cancel') === -1 && r[11] !== '')
+    .filter(r => String(r[3]).toLowerCase().indexOf('cancel') === -1 && String(r[3]) !== 'No-show' && r[11] !== '') // cancelled and no-show free their slot
     .map(r => {
       const code = String(r[13]), start = Number(r[11]);
       const segs = code.indexOf(':') > -1 ? code.split('|').map(p => { const q = p.split(':'); return { res: q[0], off: Number(q[1]), min: Number(q[2]) }; })
