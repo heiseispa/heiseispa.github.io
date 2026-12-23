@@ -163,6 +163,31 @@ label.f small{font-size:15px;color:var(--mut);margin-top:-4px}[aria-invalid]{box
 #d-what small{display:block;font-weight:400;font-size:15px;color:var(--mut)}#d-info{padding-bottom:14px;border-bottom:1px solid var(--line)}
 .kj{font:700 54px/1.05 var(--head);writing-mode:vertical-rl;flex:none;width:58px}
 @media (min-width:800px){.item.best b{font-size:38px}#svc-list.g .all{grid-column:1/3}#svc-list.g .pg:nth-child(3){grid-area:3/1/4}#svc-list.g .pg:nth-child(4){grid-area:3/2/5}}
+
+/* ---------- motion ---------- */
+@property --grow{syntax:'<percentage>';inherits:false;initial-value:150%}
+:root{--ease:cubic-bezier(.4,0,.2,1);--spring:cubic-bezier(.3,1.5,.6,1)}
+.btn,.add,.opt,.tabs button,.people button,.more,.line button,#cartbar button,.go a{transition:transform .16s var(--spring),box-shadow .16s var(--ease);touch-action:manipulation}
+/* depth: green buttons stand up a little and sink when pressed */
+.btn:not(.ghost),.hero .btn,.best .add,#cartbar button{box-shadow:0 4px 0 #353F2A}
+:is(.btn:not(.ghost),.best .add,#cartbar button):not([disabled]):active{box-shadow:0 1px 0 #353F2A}
+.best .add[aria-pressed=true]{box-shadow:0 4px 0 #1B120C}
+/* bigger targets: the whole row adds a service */
+#svc-list{touch-action:pan-y}
+.item{cursor:pointer}.add{height:52px}.item:not(.best) .add{width:52px}.line button{width:48px;height:48px}
+/* colour spreads from the finger */
+.fill{animation:fill .22s var(--ease);background:radial-gradient(circle at var(--x) var(--y),var(--to) var(--grow),var(--from) var(--grow))!important}
+@keyframes fill{from{--grow:0%}to{--grow:150%}}
+[aria-disabled=true]{opacity:.4}
+.fly{position:fixed;left:0;top:0;z-index:9;pointer-events:none}.fly i{display:block;width:26px;height:26px;border-radius:50%;background:var(--on)}
+.spark{position:fixed;z-index:8;width:7px;height:7px;border-radius:50%;background:#E3A6B4;pointer-events:none}
+.petal{position:absolute;top:-10px;width:13px;height:10px;border-radius:90% 10% 90% 30%;background:#E3A6B4;pointer-events:none}
+main{overflow-x:clip}
+.ticket{position:relative}
+.days .later{display:none}.moredays{grid-column:1/-1;min-height:52px;font-weight:700;border:0;background:none;cursor:pointer;text-decoration:underline;text-underline-offset:5px}
+.ghosts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}.ghosts i{height:54px;border-radius:12px;background:var(--soft);animation:wait .9s var(--ease) infinite alternate}
+@keyframes wait{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -515,6 +540,172 @@ $('#next').onclick = async () => {
 };
 if (!BOOKING_URL) $('#demo').hidden = false;
 swap({ v: 'home' }); restore(); renderMenu();
+
+/* ---------- motion: every move is under 300 ms, starts at the finger and can be interrupted ---------- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const EASE = 'cubic-bezier(.4,0,.2,1)', SPRING = 'cubic-bezier(.3,1.5,.6,1)';
+const move = (el, frames, ms, more) => el && !calm.matches ? el.animate(frames, { duration: ms, easing: EASE, ...more }) : null;
+const stagger = (els, from, gap = 35) => [...els].forEach((el, i) => move(el, [{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }], 200, { delay: Math.min(i * gap, 210), fill: 'backwards' }));
+let finger = { x: innerWidth / 2, y: innerHeight / 2 };
+addEventListener('pointerdown', e => { finger = { x: e.clientX, y: e.clientY }; }, { passive: true, capture: true });
+document.addEventListener('touchstart', () => {}, { passive: true }); // lets iPhones show the pressed state
+
+/* pressing: buttons squish under the finger, for long enough to be seen on a quick tap, and spring back if the finger slides away */
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.btn,.add,.opt,.tabs button,.people button,.line button,.moredays,#cartbar button'); if (!el || el.disabled || calm.matches) return;
+  const wide = el.offsetWidth > 200, flat = wide ? 'translateY(3px) scale(.97,.93)' : 'scale(.9,.84)', t0 = performance.now(), end = new AbortController();
+  const down = move(el, [{ transform: 'none' }, { transform: flat }], 90, { fill: 'forwards' });
+  const up = () => { end.abort(); setTimeout(() => { down.cancel(); move(el, [{ transform: flat }, { transform: wide ? 'scale(1.01,1.04)' : 'scale(1.05,1.1)', offset: .55 }, { transform: 'none' }], 240); }, Math.max(0, 110 - (performance.now() - t0))); };
+  for (const k of ['pointerup', 'pointercancel']) addEventListener(k, up, { signal: end.signal });
+  addEventListener('pointermove', m => { if (Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) > 30) up(); }, { signal: end.signal, passive: true });
+}, { passive: true });
+
+function spread(el, from) { // the chosen colour grows out of the spot that was tapped
+  if (!el || calm.matches) return;
+  const r = el.getBoundingClientRect(), to = getComputedStyle(el).backgroundColor;
+  const inside = finger.x >= r.left && finger.x <= r.right && finger.y >= r.top && finger.y <= r.bottom;
+  el.style.setProperty('--x', (inside ? finger.x - r.left : r.width / 2) + 'px'); el.style.setProperty('--y', (inside ? finger.y - r.top : r.height / 2) + 'px');
+  el.style.setProperty('--to', to); el.style.setProperty('--from', `var(${from})`);
+  el.classList.add('fill'); el.addEventListener('animationend', () => el.classList.remove('fill'), { once: true });
+}
+
+/* adding a service */
+const flying = {};
+let celebrated = false; // the little burst plays only for the first service, so it never gets tiring
+function flyToCart(id, btn) {
+  const a = btn.getBoundingClientRect(), t = $('#cartsum b').getBoundingClientRect(), bump = () => move($('#cartsum b'), [{ transform: 'none' }, { transform: 'scale(1.22,1.12)' }, { transform: 'none' }], 220);
+  if (calm.matches) return;
+  const box = document.createElement('div'), dot = document.createElement('i'); box.className = 'fly'; box.append(dot); document.body.append(box);
+  const x0 = a.left + a.width / 2 - 13, y0 = a.top + a.height / 2 - 13, x1 = t.left + t.width / 2 - 13, y1 = $('#cartbar button').offsetHeight ? innerHeight - 56 : t.top;
+  // across and down use different curves, which bends the path into an arc
+  move(box, [{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], 280, { easing: 'cubic-bezier(.3,.1,.6,1)', fill: 'both' });
+  move(dot, [{ transform: `translateY(${y0}px) scale(1)` }, { transform: `translateY(${y0 - 54}px) scale(.95,1.15)`, offset: .3, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: `translateY(${y1}px) scale(.5)` }], 280, { easing: 'cubic-bezier(.2,.6,.5,1)', fill: 'both' })
+    .onfinish = () => { box.remove(); delete flying[id]; bump(); };
+  flying[id] = box;
+}
+function burst(btn) {
+  if (calm.matches) return;
+  const r = btn.getBoundingClientRect();
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement('span'), a = i / 8 * Math.PI * 2, d = r.width / 2 + 16; s.className = 'spark';
+    s.style.left = r.left + r.width / 2 - 3.5 + 'px'; s.style.top = r.top + r.height / 2 - 3.5 + 'px'; document.body.append(s);
+    move(s, [{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.3)`, opacity: 0 }], 290).onfinish = () => s.remove();
+  }
+}
+const plainToggle = toggleItem;
+toggleItem = id => {
+  const was = CART.includes(id), barWasHidden = $('#cartbar').hidden;
+  if (flying[id]) { flying[id].remove(); delete flying[id]; } // changed their mind while it was still flying
+  plainToggle(id);
+  const btn = $(`[data-item="${id}"]`), on = CART.includes(id);
+  if (!$('#v-home').classList.contains('on') || !btn || on === was) return;
+  if (!on) { move(btn, [{ transform: 'scale(.88)' }, { transform: 'none' }], 160); return; }
+  spread(btn, btn.closest('.best') ? '--btn' : '--soft');
+  move(btn, [{ transform: 'none' }, { transform: 'scale(1.12,.78)', offset: .2 }, { transform: 'scale(.9,1.28)', offset: .6 }, { transform: 'none' }], 260); // dip, stretch, settle
+  if (barWasHidden) {
+    move($('#cartbar'), [{ transform: 'translateY(110%)' }, { transform: 'none' }], 280, { easing: SPRING });
+    move($('#cartbar strong'), [{ transform: 'translateX(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 200, { delay: 160, fill: 'backwards' }); // arrives a beat later
+  }
+  flyToCart(id, btn);
+  if (!celebrated) { celebrated = true; burst(btn); }
+};
+$('#svc-list').addEventListener('click', e => { // the whole row is a button
+  if (e.target.closest('button') || swiped) return;
+  const b = e.target.closest('.item')?.querySelector('[data-item]'); if (b) toggleItem(b.dataset.item);
+});
+
+/* switching service groups: tap a tab, or swipe the list */
+let shownTab = tab, swiped = false;
+const plainMenu = renderMenu;
+renderMenu = msg => {
+  plainMenu(msg);
+  if (tab === shownTab) return;
+  const dir = tab > shownTab ? 1 : -1; shownTab = tab;
+  spread($('#ptabs [aria-pressed=true]'), '--soft');
+  stagger($('#svc-list').querySelectorAll('.item,.pg h3,.all'), `translateX(${dir * 40}px)`);
+};
+(() => {
+  const list = $('#svc-list'); let x0 = 0, y0 = 0, start = 0, pull = 0, mode = '';
+  const at = () => new DOMMatrix(getComputedStyle(list).transform).m41;
+  list.addEventListener('touchstart', e => {
+    swiped = false; mode = ''; if (e.touches.length > 1) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; start = at(); // catch it even while it springs back
+    if (start) { list.style.transition = 'none'; list.style.transform = `translateX(${start}px)`; }
+  }, { passive: true });
+  list.addEventListener('touchmove', e => {
+    const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+    if (!mode && Math.hypot(dx, dy) > 10) mode = Math.abs(dx) > Math.abs(dy) * 1.4 ? 'swipe' : 'scroll';
+    if (mode !== 'swipe' || calm.matches) return;
+    swiped = true; pull = start + dx;
+    const end = (pull > 0 && tab === 0) || (pull < 0 && tab === TABS.length - 1);
+    const shown = end ? Math.sign(pull) * 90 * (1 - 1 / (Math.abs(pull) / 160 + 1)) : pull * .7; // gets harder to pull past the last group
+    list.style.transition = 'none'; list.style.transform = `translateX(${shown}px)`; pull = end ? 0 : pull;
+  }, { passive: true });
+  const release = () => {
+    if (mode === 'swipe' && Math.abs(pull) > 70) { list.style.transition = 'none'; list.style.transform = ''; tab += pull < 0 ? 1 : -1; renderMenu(); }
+    else if (list.style.transform) { list.style.transition = `transform .28s ${SPRING}`; list.style.transform = ''; }
+    pull = 0; mode = ''; setTimeout(() => { swiped = false; }, 60);
+  };
+  list.addEventListener('touchend', release); list.addEventListener('touchcancel', release);
+})();
+
+/* booking steps */
+let shownStep = 0, allDays = false;
+const plainStep = renderStep;
+renderStep = () => {
+  const el = $('#step'), open = $('#v-book').classList.contains('on'), next = step !== shownStep, dir = step >= shownStep ? 1 : -1; shownStep = step;
+  plainStep();
+  if (step === 1) el.querySelectorAll('[data-g][disabled]').forEach(b => { // at 1 or 4 people the number stretches and springs back
+    b.disabled = false; b.setAttribute('aria-disabled', 'true');
+    b.onclick = () => move(el.querySelector('output'), [{ transform: 'none' }, { transform: `translateX(${b.dataset.g * 12}px) scaleX(1.25)`, offset: .35 }, { transform: `translateX(${b.dataset.g * -4}px)`, offset: .7 }, { transform: 'none' }], 280);
+  });
+  if (step === 2) { // one week first, the rest on request
+    const later = [...el.querySelectorAll('[data-date]')].slice(8), grid = el.querySelector('.days');
+    if (!allDays && !later.some(b => b.dataset.date === B.date)) {
+      later.forEach(b => b.classList.add('later'));
+      const more = document.createElement('button'); more.className = 'moredays'; more.textContent = 'Show more days';
+      more.onclick = () => { allDays = true; more.remove(); later.forEach(b => b.classList.remove('later')); stagger(later, 'translateY(-10px)'); later[0].focus({ preventScroll: true }); };
+      grid.append(more);
+    }
+  }
+  const wait = el.querySelector('.loading'); if (wait && !wait.querySelector('.ghosts')) wait.insertAdjacentHTML('beforeend', '<div class="ghosts" aria-hidden="true">' + '<i></i>'.repeat(6) + '</div>');
+  if (!open) return;
+  if (next) stagger(el.firstElementChild ? el.firstElementChild.children : [], `translateX(${dir * 40}px)`, 30);
+  else picked([...el.querySelectorAll('[aria-pressed=true]')].find(under));
+};
+const picked = b => { spread(b, '--card'); move(b, [{ transform: 'scale(.92,.88)' }, { transform: 'scale(1.04,1.07)', offset: .55 }, { transform: 'none' }], 220); };
+const under = b => { const r = b.getBoundingClientRect(); return finger.x >= r.left && finger.x <= r.right && finger.y >= r.top && finger.y <= r.bottom; };
+let shownHour = null;
+const plainTimes = renderTimes;
+renderTimes = () => {
+  plainTimes(); picked([...document.querySelectorAll('#step [aria-pressed=true]')].find(under));
+  if (B.hour !== shownHour) { shownHour = B.hour; stagger(document.querySelectorAll('[data-time]'), 'translateY(-8px)', 15); }
+};
+
+/* open times start loading as soon as a day is tapped */
+let early = null;
+const plainFetch = fetchBookings;
+const fetchEarly = date => { const p = plainFetch(date); p.catch(() => {}); early = { date, p, at: Date.now() }; };
+fetchBookings = date => { const e = early; early = null; return e && e.date === date && Date.now() - e.at < 20000 ? e.p : plainFetch(date); };
+$('#step').addEventListener('click', e => { const d = e.target.closest('[data-date]'); if (d) fetchEarly(d.dataset.date); }, true);
+
+/* opening the cart, and the ending guests remember */
+const plainShow = show;
+show = v => {
+  const was = document.querySelector('.view.on').id; plainShow(v);
+  if (was === 'v-' + v) return;
+  if (v === 'book') { const el = $('#v-book .wrap'), r = el.getBoundingClientRect(); move(el, [{ opacity: 0, transform: 'scale(.94)', transformOrigin: `${finger.x - r.left}px ${finger.y - r.top}px` }, { opacity: 1, transform: 'none', transformOrigin: `${finger.x - r.left}px ${finger.y - r.top}px` }], 240); }
+  if (v === 'done') {
+    move($('.ticket'), [{ opacity: 0, transform: 'translateY(46px) scale(.97)' }, { opacity: 1, transform: 'none' }], 290, { easing: SPRING });
+    stagger($('.tt').children, 'translateY(12px)', 40);
+    move($('.kj'), [{ opacity: 0, transform: 'scale(1.5) rotate(-5deg)' }, { opacity: 1, transform: 'scale(.94)', offset: .7 }, { opacity: 1, transform: 'none' }], 290, { delay: 280, fill: 'backwards' }); // pressed on like a seal
+    if (!calm.matches) for (let i = 0; i < 9; i++) { // a few petals drift down behind the text, once
+      const p = document.createElement('span'); p.className = 'petal'; p.setAttribute('aria-hidden', 'true'); p.style.left = 6 + i * 11 + '%'; $('.ticket').append(p);
+      const s = i % 2 ? 1 : -1;
+      move(p, [{ transform: 'translate(0,0) rotate(0)', opacity: 0 }, { transform: `translate(${s * 22}px,110px) rotate(${s * 80}deg)`, opacity: .9, offset: .35 }, { transform: `translate(${s * -12}px,230px) rotate(${s * 170}deg)`, opacity: .7, offset: .7 }, { transform: `translate(${s * 16}px,340px) rotate(${s * 260}deg)`, opacity: 0 }], 2000, { delay: 350 + i * 90, fill: 'both', easing: 'linear' }).onfinish = () => p.remove();
+    }
+  }
+};
 </script>
 </body>
 </html>
