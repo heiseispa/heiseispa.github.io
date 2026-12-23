@@ -3,166 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Heisei Japanese Spa · Sta. Cruz, Laguna</title>
+<title>Heisei Japanese Spa, Sta. Cruz, Laguna</title>
 <meta name="description" content="Japanese massage, foot spa and nail care in Sta. Cruz, Laguna. Open from 1 PM, last call 7 PM.">
 <meta name="theme-color" content="#FBF1E0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&family=Noto+Serif:wght@600&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&family=Noto+Serif:wght@600&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--ground:#FBF1E0;--on:#33241A;--mut:#6A5442;--card:#FFFDF8;--cardink:#33241A;--soft:#F1DFC1;--sel:#33241A;--selink:#FFFDF8;--btn:#4C5A3C;--btnink:#fff;--band:#4A3021;--bandink:#FBF1E0;--line:#33241A24;--price:#33241A;--r:14px;--ro:12px;--hw:700;--head:'Shippori Mincho','Noto Serif',serif;--body:'Noto Sans',system-ui,sans-serif}
+/* Four colours: cream page, white fields, brown text, green for the next step. Red is only for errors. */
+:root{--cream:#FBF1E0;--white:#FFFDF8;--brown:#33241A;--green:#4C5A3C;--red:#8E2323;--head:'Shippori Mincho','Noto Serif',serif;--side:max(20px,calc((100vw - 1180px)/2))}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:64px;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--ground);color:var(--on);font:17px/1.5 var(--body);overflow-x:clip}
-a{color:inherit}img{display:block;max-width:100%}
-button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
-h1,h2,h3{font-family:var(--head);font-weight:var(--hw);margin:0;line-height:1.05;text-wrap:balance}
-p{margin:0}
-.view{display:none}.view.on{display:block}
-.pad{padding-inline:max(20px,calc((100vw - 1180px)/2))}
-header.top{position:sticky;top:0;z-index:5;background:var(--ground);display:flex;align-items:center;justify-content:space-between;gap:10px;height:64px;padding-inline:max(20px,calc((100vw - 1180px)/2))}
-.brand{font:var(--hw) 23px/1 var(--head);text-decoration:none;white-space:nowrap}
-header nav{display:flex;margin-right:-10px}
-header nav a{text-decoration:none;font-size:16px;font-weight:700;padding:12px 10px;white-space:nowrap}
-header nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 30px;border-radius:var(--r);border:0;background:var(--btn);color:var(--btnink);font-size:18px;font-weight:700;cursor:pointer;text-decoration:none}
-.btn[disabled]{opacity:.4;cursor:default}
-.btn.full{width:100%}
-.btn.ghost{background:transparent;color:var(--on);box-shadow:inset 0 0 0 2px var(--on);min-height:48px;padding:0 20px;font-size:16px}
-.svc{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%;text-align:left;background:none;border:0;padding:13px 0;cursor:pointer;min-height:48px}
-.svc:hover .n{text-decoration:underline;text-underline-offset:4px}
-.svc .d,.svc .l{display:block;font-size:15px;line-height:1.4}
-.svc .p{white-space:nowrap;flex:none}
-.opening{font-size:16px}
-/* booking */
-#v-book .wrap,#v-done .wrap{max-width:560px;margin:0 auto;padding:0 20px 60px}
-.muted,.step .sub{color:var(--mut)}
-.stepbar{display:flex;align-items:center;justify-content:space-between;padding-top:12px}
-.icon-btn{width:44px;height:44px;margin-left:-12px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;cursor:pointer}
-.step h1{font-size:40px;margin:8px 0 8px}
-.step .sub{margin:0 0 20px}
-.opts{display:flex;flex-direction:column;gap:8px}
-.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 16px;border-radius:var(--ro);border:0;background:var(--card);color:var(--cardink);cursor:pointer;min-height:54px;font-size:16px}
-.opt small{font-size:14px;white-space:nowrap}
-.opt[aria-pressed=true]{background:var(--sel);color:var(--selink);font-weight:700}
-.opt[disabled]{background:transparent;box-shadow:inset 0 0 0 1px var(--mut);color:var(--mut);cursor:default}
-.opt-group{font:var(--hw) 20px/1.2 var(--head);margin:20px 0 2px}
-.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.days .opt{flex-direction:column;justify-content:center;gap:0;padding:10px 4px;text-align:center}
-.days .opt b{font-size:22px;line-height:1.3}.days .opt span{font-size:13px}
-.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.times .opt{justify-content:center;padding-inline:6px;text-align:center}
-.lenbox{margin-top:22px}.lenbox .opts{margin-top:8px}
-label.f{display:flex;flex-direction:column;gap:6px;font-size:16px;margin-bottom:16px}
-label.f input,label.f textarea{min-height:54px;padding:12px 14px;border:0;border-radius:var(--ro);background:var(--card);color:var(--cardink);font:inherit;font-size:17px;width:100%}
-label.f textarea{min-height:80px;resize:vertical}
-:is(input,textarea):focus,:is(button,a):focus-visible{outline:3px solid var(--on);outline-offset:3px}
-.summary{background:var(--card);color:var(--cardink);border-radius:var(--ro);padding:16px;margin-bottom:20px;display:flex;flex-direction:column;gap:2px}
-.summary .muted{color:inherit}.summary strong{font-size:19px}
-.grace{font-size:15px;line-height:1.55;margin:14px 0 0;text-align:left}
-.err{font-weight:700;font-size:16px;margin:10px 0 0}
-.actions{padding-top:16px}
-.done{text-align:center;padding:40px 0;display:flex;flex-direction:column;align-items:center;gap:16px}
-.check{width:76px;height:76px;border-radius:50%;background:var(--btn);color:var(--btnink);display:flex;align-items:center;justify-content:center}
-.demo{background:#fff;color:#222;font-size:14px;text-align:center;padding:8px 16px}
-.loading{padding:30px 0;text-align:center}
-@media (min-width:700px){header nav{gap:14px}.brand{font-size:27px}}
-
-.hero{position:relative;height:min(calc(100svh - 64px),760px);min-height:560px;overflow:hidden}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 100%}
-.hero .txt{position:relative;padding-top:18px;height:100%;display:flex;flex-direction:column;align-items:flex-start;padding-bottom:24px}
-.hero::before{content:'';position:absolute;inset:0 0 auto;height:62%;z-index:1;background:linear-gradient(var(--ground) 42%,transparent)}
-.hero .txt{z-index:2}
-.hero h1{font-size:clamp(50px,14.2vw,72px)}
-.hero p{margin-top:12px;font-weight:700}
-.hero .btn{margin-top:auto;width:100%}
-.opening{padding-block:20px;background:var(--band);color:var(--bandink)}
-#prices{padding-block:56px 40px}
-#prices h2{font-size:clamp(44px,11vw,76px)}
-#prices .incl{margin:14px 0 34px;max-width:32em}
-.lead{display:grid;gap:4px;width:100%;text-align:left;background:var(--card);color:var(--cardink);border:0;border-radius:4px;padding:22px 20px;cursor:pointer;margin-bottom:26px}
-.lead .n{font:700 30px/1.1 var(--head)}.lead .p{font:700 76px/1 var(--head)}
-.cols h3{font-size:28px;margin:30px 0 6px}
-.svc{border-top:1px solid var(--line)}.svc .n{font-weight:700;font-size:18px}.svc .p{font:700 23px/1 var(--head)}
-#visit{background:var(--band);color:var(--bandink)}
-#visit img{width:100%;aspect-ratio:16/9;object-fit:cover}
-#visit .txt{padding-block:36px 44px;display:grid;gap:16px;font-size:18px}
-#visit h2{font-size:44px}.tel{font:700 34px/1.2 var(--head);text-decoration:none}
-@media (min-width:800px){.hero{height:min(calc(100svh - 64px),720px)}.hero img{left:46%;width:54%;object-position:50% 88%}.hero::before{display:none}.hero .txt{padding-block:24px;padding-right:57vw;justify-content:center}.hero h1{font-size:clamp(60px,7.4vw,112px)}.hero p{font-size:20px}.hero .btn{width:auto;margin-top:32px}
-.lead{grid-template-columns:1fr auto;align-items:center;padding:30px 36px}.lead .n{font-size:44px}.lead .p{font-size:120px;grid-row:1/3;grid-column:2}
-.cols{columns:2;column-gap:64px}.cols>div{break-inside:avoid}.cols h3{margin-top:0;padding-top:22px}
-#visit{display:grid;grid-template-columns:54% 1fr;align-items:center}#visit img{height:100%;min-height:440px}#visit .txt{padding-left:56px}#visit h2{font-size:64px}}
-.svc .p,.lead .p{color:var(--price)}.lead{border-radius:14px}.hero .btn{box-shadow:0 6px 24px #0003}#prices h2,#visit h2{line-height:1.1}
 [hidden]{display:none!important}
-#prices{padding-block:52px 48px}#prices h2{font-size:clamp(40px,10.4vw,68px)}
-#prices .incl{margin:8px 0 22px}
-.tabs{display:flex;gap:6px;margin-bottom:8px}
-.tabs button{border:0;border-radius:99px;background:none;min-height:48px;padding:0 13px;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
-.tabs button[aria-pressed=true]{background:var(--band);color:var(--bandink)}
-.item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
-.item b{display:block;font-size:18px;line-height:1.3}.item span{display:block;font-size:15px;color:var(--mut);line-height:1.45}
-.item .m{margin-top:3px;font-size:16px}.item .m strong{color:var(--price)}
-.item.best{background:var(--card);border:0;border-radius:14px;padding:20px;margin:8px 0}
-.best b{font:700 28px/1.2 var(--head)}.best .m{font-size:17px}.best .m strong{font:700 34px/1.2 var(--head)}
-.add{flex:none;min-width:92px;min-height:48px;border-radius:99px;border:0;background:none;box-shadow:inset 0 0 0 2px var(--btn);color:var(--on);font-weight:700;font-size:16px;cursor:pointer;padding:0 14px}
-.add[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
-#cartbar{position:fixed;inset:auto 0 0;z-index:6;padding:10px max(14px,calc((100vw - 640px)/2)) calc(12px + env(safe-area-inset-bottom,0px))}
-#toast{background:var(--card);color:var(--cardink);border-radius:12px;padding:10px 16px;margin-bottom:8px;font-size:15px;box-shadow:0 4px 20px #0003}
-#cartbar button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;border:0;border-radius:14px;padding:0 20px;background:var(--btn);color:var(--btnink);cursor:pointer;box-shadow:0 6px 24px #0004;font-size:15px;text-align:left}
-#cartbar b{font-size:19px;margin-right:6px}#cartbar strong{white-space:nowrap;font-size:17px}
-#v-home.has-cart{padding-bottom:0}
-#v-book .actions{position:sticky;bottom:0;background:var(--ground);padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px))}
-#v-book .wrap{padding-bottom:0}
-.cart{margin-top:18px;background:var(--card);color:var(--cardink);border-radius:14px;padding:4px 18px}
-.line{display:flex;align-items:center;gap:8px;padding:13px 0;border-bottom:1px solid var(--line)}
-.line>div{flex:1}.line b{display:block;line-height:1.3}.line span{font-size:15px;color:var(--mut)}
-.line button{flex:none;width:44px;height:44px;margin-right:-12px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer}
-.more{border:0;background:none;font-weight:700;min-height:54px;padding:0;cursor:pointer;color:var(--price)}
-.people{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
-.people div{display:flex;align-items:center;gap:6px}.people output{min-width:34px;text-align:center;font-weight:700;font-size:20px}
-.people button{width:48px;height:48px;border:0;border-radius:50%;background:var(--card);color:var(--cardink);font-size:24px;line-height:1;cursor:pointer}.people button[disabled]{opacity:.4;cursor:default}
-.people small{display:block;font-size:14px;color:var(--mut)}
-.total{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;font-weight:700}
-.total small{display:block;font-weight:400;font-size:15px;color:var(--mut)}.total b{font:700 34px/1 var(--head)}
-@media (min-width:800px){#prices{display:grid;grid-template-columns:400px 1fr;column-gap:64px;align-items:start}.side{position:sticky;top:96px}.item{padding:20px 0}.item.best{padding:26px 28px;margin-top:0}}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--brown);font:17px/1.5 'Noto Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:700 40px/1.15 var(--head);margin:0;text-wrap:balance}
+h3,p{margin:0}
+a{color:inherit}
+img{display:block;width:100%;object-fit:cover}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+small{display:block;font-size:15px;font-weight:400}
+:is(input,textarea):focus,:is(button,a):focus-visible{outline:3px solid var(--brown);outline-offset:3px}
+.pad{padding-inline:var(--side)}
+.view{display:none}.view.on{display:block}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;padding:0 28px;border-radius:4px;background:var(--green);color:var(--white);font-size:18px;font-weight:700;text-decoration:none}
+.btn[disabled]{opacity:.4;cursor:default}
+.plain{display:inline-flex;align-items:center;min-height:48px;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+.demo{background:var(--white);font-size:14px;text-align:center;padding:8px 16px}
 
-.num,.best .m strong,.total b,#cartbar b{font-family:'Noto Serif',serif;font-weight:700;letter-spacing:-.02em}
-.hero h1{line-height:1.12}.hero h1 .num{font-size:.92em}
-.hero p{font-weight:400;font-size:17px;margin-top:14px}
-.hero::before{height:58%;background:linear-gradient(var(--ground) 52%,transparent)}
-.opening{background:var(--soft);color:var(--on)}
-#prices{padding-block:60px 56px}#prices h2{line-height:1.15}#prices .incl{margin:12px 0 26px}
-.tabs{margin-bottom:22px}.tabs button{background:var(--soft)}.tabs{gap:6px}.tabs button[aria-pressed=true]{background:var(--on);color:var(--card)}
-.item.best{padding:24px 22px;margin:0 0 34px;box-shadow:0 10px 34px #5b3b2614}.best b{margin-bottom:4px}.best span{font-size:16px}.best .m{margin-top:10px}
-.pg{margin-bottom:30px;break-inside:avoid}.pg h3{font:700 27px/1.2 'Noto Serif',serif;letter-spacing:-.02em;display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--on)}
-.pg h3 small{font:400 16px/1.4 var(--body);letter-spacing:0;color:var(--mut)}
-.item{padding:13px 0}.item b{font-size:18px}.item span{font-size:16px}.pg .item:last-child{border:0}
-.item .r{display:flex;align-items:center;gap:14px;flex:none}.item .r strong{font-size:17px}
-.add{min-width:0;width:48px;padding:0;border-radius:50%;box-shadow:none;background:var(--soft);font-size:24px;line-height:1;font-weight:400}
-.add[aria-pressed=true]{font-size:20px;font-weight:700}
-.best .add{width:auto;border-radius:99px;padding:0 24px;font-size:17px;font-weight:700;background:var(--btn);color:var(--btnink)}
-#visit .txt{gap:20px}.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
-.go a{display:inline-flex;align-items:center;min-height:54px;padding:0 24px;border-radius:14px;text-decoration:none;font-weight:700;background:var(--bandink);color:var(--band)}
-.go a+a{background:none;color:var(--bandink);box-shadow:inset 0 0 0 2px var(--bandink)}
-@media (min-width:800px){.hero::before{display:none}.hero h1{font-size:clamp(56px,6.6vw,100px)}.hero p{font-size:20px;margin-top:20px}
-#prices{display:block;padding-block:84px 72px}.side{position:static;display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:40px;margin-bottom:36px}#prices h2{font-size:60px}.side .incl{margin:12px 0 0!important;grid-row:2}.side .tabs{grid-row:1/3;grid-column:2;margin:0;flex-direction:row}.tabs button{padding:0 20px}
-.item.best{padding:32px 36px;margin-bottom:44px}.best b{font-size:38px}.best .m strong{font-size:44px}
-#svc-list.g{display:grid;grid-template-columns:1fr 1fr;column-gap:72px;align-items:start}#svc-list.g .best{grid-column:1/3}#svc-list.g .pg:nth-child(3){grid-area:2/2/4}#svc-list:not(.g){display:grid;grid-template-columns:1fr 1fr;column-gap:72px}}
+/* top bar */
+header.top{position:sticky;top:0;z-index:5;height:64px;padding-inline:var(--side);background:var(--cream);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font:700 23px/1 var(--head);text-decoration:none;white-space:nowrap}
+header nav{display:flex;margin-right:-10px}
+header nav a{padding:12px 10px;font-size:16px;font-weight:700;text-decoration:none;white-space:nowrap}
 
+/* home */
+.hero .txt{padding-block:18px 28px}
+.hero h1{font-size:clamp(50px,14.2vw,72px);line-height:1.12}
+.hero .num{font:600 .92em/1 'Noto Serif',serif}
+.hero p{margin:14px 0 22px}
+.hero img{height:52svh;min-height:300px;object-position:50% 100%}
+.opening{padding-block:18px;background:var(--brown);color:var(--cream);font-size:16px}
+#prices{padding-block:56px}
+#prices h2,#visit h2{font-size:48px}
+.incl{margin-top:10px;max-width:32em}
+.tabs{display:flex;gap:22px;margin:22px 0 26px}
+.tabs button{min-height:48px;font-weight:700;white-space:nowrap}
+.tabs button[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:9px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:10px}
+.item b{display:block;font-size:18px;line-height:1.35}
+.item span{display:block;font-size:16px;line-height:1.4}
+.item .r{display:flex;align-items:center;gap:16px;flex:none}
+.add{flex:none;width:48px;height:48px;border-radius:4px;background:var(--white);font-size:24px;line-height:1}
+.add[aria-pressed=true]{background:var(--brown);color:var(--white);font-size:20px}
+.best{padding:0 0 14px}
+.best b{font:700 32px/1.2 var(--head);margin-bottom:4px}
+.best .m{margin-top:6px}.best strong{font-size:26px}
+.best .add{width:auto;padding:0 24px;background:var(--green);color:var(--white);font-size:17px;font-weight:700}
+.pg{margin-top:34px}
+.pg h3{font-size:26px;line-height:1.2;margin-bottom:6px}
+.pg h3 small{display:inline;font-size:16px;margin-left:6px}
+#visit{background:var(--brown);color:var(--cream)}
+#visit img{aspect-ratio:16/9}
+#visit .txt{padding-block:36px 44px;display:grid;gap:18px;justify-items:start}
+.go{display:grid;gap:8px;justify-items:start}
+.go .btn{width:auto;background:var(--cream);color:var(--brown)}
 
-.item.best b{font:700 28px/1.2 var(--head)}.all{color:var(--mut);margin-bottom:22px}
-.add[aria-pressed=true]{background:var(--on);color:var(--card)}
-.num,.best .m strong,.total b,#cartbar b,.pg h3{font-weight:600}
-label.f small{font-size:15px;color:var(--mut);margin-top:-4px}[aria-invalid]{box-shadow:0 0 0 2px #9B2C2C}
-.pay{font-weight:700;margin-top:4px}.err{margin:0 0 10px;color:#8E2323}.err:empty{display:none}
-.step h1:focus{outline:none}.loading{display:grid;gap:16px;justify-items:center}
-.done{text-align:left;align-items:stretch;padding:28px 0 40px}.done h1{font-size:38px;line-height:1.12}
-.ticket{display:flex;gap:14px;background:var(--card);border-radius:14px;padding:26px 24px;box-shadow:0 10px 34px #5b3b2614}
-.tt{flex:1;display:grid;gap:14px}#d-when{font:700 31px/1.2 var(--head)}#d-what{list-style:none;margin:0;padding:0;font-weight:700;display:grid;gap:6px}
-#d-what small{display:block;font-weight:400;font-size:15px;color:var(--mut)}#d-info{padding-bottom:14px;border-bottom:1px solid var(--line)}
-.kj{font:700 54px/1.05 var(--head);writing-mode:vertical-rl;flex:none;width:58px}
-@media (min-width:800px){.item.best b{font-size:38px}#svc-list.g .all{grid-column:1/3}#svc-list.g .pg:nth-child(3){grid-area:3/1/4}#svc-list.g .pg:nth-child(4){grid-area:3/2/5}}
+/* cart bar on the home page */
+#cartbar{position:sticky;bottom:0;z-index:6;background:var(--green);color:var(--white);padding:0 var(--side) env(safe-area-inset-bottom,0px)}
+#cartbar button{width:100%;min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px;text-align:left}
+#cartbar b{font-size:20px;margin-right:8px}
+#cartbar strong{white-space:nowrap;font-size:17px;text-decoration:underline;text-underline-offset:5px}
+#toast{padding-top:12px;font-size:16px}
+
+/* booking steps */
+#v-book .wrap,#v-done .wrap{max-width:560px;margin:0 auto;padding-inline:20px}
+.stepbar{display:flex;align-items:center;justify-content:space-between;padding-top:12px;font-size:15px}
+.icon-btn{width:44px;height:44px;margin-left:-12px;display:flex;align-items:center;justify-content:center}
+.step h1{margin:8px 0}.step h1:focus{outline:none}
+.sub{margin-bottom:20px}
+.hint{margin:20px 0 8px}
+.days,.times{display:grid;gap:8px}
+.days{grid-template-columns:repeat(4,minmax(0,1fr))}.times{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{min-height:54px;padding:10px 4px;border-radius:4px;background:var(--white);font-size:16px}
+.opt[aria-pressed=true]{background:var(--brown);color:var(--white);font-weight:700}
+.opt[disabled]{background:none;text-decoration:line-through;cursor:default}
+.days .opt span{display:block;font-size:14px}.days .opt b{display:block;font-size:22px;line-height:1.3}
+.line{display:flex;align-items:center;gap:8px;padding-block:9px}
+.line>div{flex:1}.line b{line-height:1.35}
+.line button{flex:none;width:44px;height:44px;margin-right:-12px;font-size:26px;line-height:1}
+.people{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:26px}
+.people div{display:flex;align-items:center;gap:6px;flex:none}
+.people output{min-width:34px;text-align:center;font-weight:700;font-size:20px}
+.people button{width:48px;height:48px;border-radius:4px;background:var(--white);font-size:24px;line-height:1}
+.people button[disabled]{opacity:.4;cursor:default}
+.summary{margin-bottom:24px}
+.summary strong,.summary span{display:block}.summary strong{font-size:19px}
+label.f{display:grid;gap:6px;margin-bottom:18px}
+label.f :is(input,textarea){width:100%;min-height:54px;padding:12px 14px;border:0;border-radius:4px;background:var(--white);color:inherit;font:inherit}
+label.f textarea{min-height:80px;resize:vertical}
+[aria-invalid]{box-shadow:0 0 0 2px var(--red)}
+.pay{font-weight:700}
+.grace{font-size:16px;margin-top:12px}
+.loading{padding:24px 0;display:grid;gap:16px}
+.actions{position:sticky;bottom:0;background:var(--cream);padding:16px 0 calc(14px + env(safe-area-inset-bottom,0px))}
+.err{margin-bottom:10px;color:var(--red);font-weight:700}.err:empty{display:none}
+.total{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:700}
+.total b{font-size:32px;line-height:1.1}
+
+/* booked */
+.done{padding-block:28px 40px;display:grid;gap:18px}
+.ticket{display:flex;gap:14px;background:var(--white);padding:26px 24px}
+.tt{flex:1;display:grid;gap:16px}
+#d-when{font:700 31px/1.2 var(--head)}
+#d-what{list-style:none;margin:0;padding:0;font-weight:700;display:grid;gap:6px}
+.kj{flex:none;width:58px;writing-mode:vertical-rl;font:700 54px/1.05 var(--head)}
+.done .grace{margin:0}.done .plain{justify-self:start}
+
+@media (min-width:700px){.brand{font-size:27px}header nav{gap:14px}}
+@media (min-width:800px){
+.hero{display:grid;grid-template-columns:46% 54%;height:min(calc(100svh - 64px),720px)}
+.hero .txt{padding-right:40px;align-self:center}
+.hero h1{font-size:clamp(56px,6.6vw,100px)}
+.hero p{font-size:20px;margin:20px 0 32px}
+.hero .btn{width:auto;display:inline-flex}
+.hero img{height:100%;object-position:50% 88%}
+#prices{padding-block:84px}
+#prices h2,#visit h2{font-size:60px}
+.best b{font-size:42px}.best strong{font-size:32px}
+#svc-list{display:grid;grid-template-columns:1fr 1fr;column-gap:88px;align-items:start}
+#svc-list .best,#svc-list .all{grid-column:1/3}
+.best{justify-content:flex-start;gap:56px}
+#svc-list .pg:nth-child(3){grid-area:3/1}#svc-list .pg:nth-child(4){grid-area:3/2/5}
+#visit{display:grid;grid-template-columns:54% 1fr;align-items:center}
+#visit img{height:100%;min-height:440px}
+#visit .txt{padding-left:56px}
+.go{grid-auto-flow:column;gap:28px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -173,13 +150,15 @@ label.f small{font-size:15px;color:var(--mut);margin-top:-4px}[aria-invalid]{box
 </header>
 <main>
 <section id="v-home" class="view on">
-  <div class="hero"><img src="photos/recliners-glow.jpg" alt="Cushioned recliners and wooden stools in the warm foot spa room at Heisei">
-    <div class="txt pad"><h1>Japanese massage from <span class="num">₱499</span></h1><p>Heisei Japanese Spa, Sta. Cruz, Laguna</p><button class="btn" data-sec="prices">Choose your services</button></div></div>
+  <div class="hero">
+    <div class="txt pad"><h1>Japanese massage from <span class="num">₱499</span></h1><p>Heisei Japanese Spa, Sta. Cruz, Laguna</p><button class="btn" data-sec="prices">Choose your services</button></div>
+    <img src="photos/recliners-glow.jpg" alt="Cushioned recliners and wooden stools in the warm foot spa room at Heisei">
+  </div>
   <div class="opening pad"><p role="note">We're in our soft opening. Thank you for your patience while we settle in.</p></div>
-  <div id="prices" class="pad"><div class="side"><h2>Choose your services</h2><p class="incl">Every visit includes a foot wash, a hot towel, and tea or coffee.</p><div class="tabs" id="ptabs"></div></div><div id="svc-list"></div></div>
+  <div id="prices" class="pad"><h2>Prices</h2><p class="incl">Every visit includes a foot wash, a hot towel, and tea or coffee.</p><div class="tabs" id="ptabs"></div><div id="svc-list"></div></div>
   <div id="visit"><img src="photos/storefront-warm.jpg" alt="The lit Heisei Japanese Spa sign on the building at dusk" loading="lazy"><div class="txt pad"><h2>Visit us</h2><p>Quezon Ave, Sto. Angel Sur<br>Sta. Cruz, Laguna</p>
     <p>Open 1 PM, last call 7 PM<br>Walk-ins welcome, free WiFi</p>
-    <div class="go"><a href="https://maps.app.goo.gl/vEav8M7jKzYP3ojR7" target="_blank" rel="noopener">Open in Maps</a><a href="tel:09662838949">Call 0966 283 8949</a></div></div></div>
+    <div class="go"><a class="btn" href="https://maps.app.goo.gl/vEav8M7jKzYP3ojR7" target="_blank" rel="noopener">Open in Maps</a><a class="plain" href="tel:09662838949">Call 0966 283 8949</a></div></div></div>
   <div id="cartbar" hidden><p id="toast" role="status" hidden></p><button data-cart><span id="cartsum"></span><strong>View cart</strong></button></div>
 </section>
 
@@ -187,20 +166,20 @@ label.f small{font-size:15px;color:var(--mut);margin-top:-4px}[aria-invalid]{box
 <section id="v-book" class="view"><div class="wrap">
   <div class="stepbar">
     <button class="icon-btn" id="back" aria-label="Back"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <span class="muted" style="font-size:14px" id="stepno">Step 1 of 4</span>
+    <span id="stepno">Step 1 of 4</span>
   </div>
   <div id="step"></div>
-  <div class="actions"><p class="err" id="err" role="alert"></p><div class="total" id="sum" hidden></div><button class="btn full" id="next">Next</button></div>
+  <div class="actions"><p class="err" id="err" role="alert"></p><div class="total" id="sum" hidden></div><button class="btn" id="next">Next</button></div>
 </div></section>
 
 <!-- DONE -->
 <section id="v-done" class="view"><div class="wrap">
-  <div class="done"><h1>You're booked. Thank you!</h1>
+  <div class="done"><h1>Thank you, you're booked</h1>
     <div class="ticket"><div class="tt"><p id="d-when"></p><ul id="d-what"></ul><p id="d-info"></p><p id="d-who"></p>
       <p>Heisei Japanese Spa<br>Quezon Ave, Sto. Angel Sur<br>Sta. Cruz, Laguna</p></div><span class="kj" lang="ja" aria-hidden="true">平静</span></div>
-    <a class="btn full" href="https://maps.app.goo.gl/vEav8M7jKzYP3ojR7" target="_blank" rel="noopener">Open in Maps</a>
+    <a class="btn" href="https://maps.app.goo.gl/vEav8M7jKzYP3ojR7" target="_blank" rel="noopener">Open in Maps</a>
     <p class="grace">Please arrive 5 minutes early. We hold your spot for <b>15 minutes</b>. Running late, changing or cancelling? Call or text <a href="tel:09662838949">0966 283 8949</a>.</p>
-    <button class="btn ghost" data-go="home">Back to home</button>
+    <button class="plain" data-go="home">Back to home</button>
   </div>
 </div></section>
 </main>
@@ -211,7 +190,6 @@ label.f small{font-size:15px;color:var(--mut);margin-top:-4px}[aria-invalid]{box
 const ALL = GROUPS.flatMap(g => g.items);
 const $ = s => document.querySelector(s);
 const peso = n => '₱' + n.toLocaleString('en-PH');
-const len = m => m < 60 ? m + ' mins' : (m === 60 ? '1 hr' : (m / 60) + ' hrs');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
@@ -223,11 +201,6 @@ let step = 1;
 /* ---------- views ---------- */
 function show(v) {
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v-' + v));
-  document.querySelectorAll('nav.tabs button').forEach(b => {
-    const k = b.dataset.go || 'book';
-    b.toggleAttribute('aria-current', false);
-    if (k === v || (k === 'book' && v === 'done')) b.setAttribute('aria-current', 'page');
-  });
   window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
@@ -278,7 +251,7 @@ const chosenRes = () => segments()[0].res;
 const chosenName = () => cartItems().map(s => s.name).join(' + ');
 const showName = () => cartItems().map(label).join(' + ');
 const duration = m => { const h = Math.floor(m / 60), r = m % 60; return [h ? h + (h > 1 ? ' hrs' : ' hr') : '', r ? r + ' mins' : ''].filter(Boolean).join(' '); };
-const guestText = () => B.guests > 1 ? B.guests + ' people · ' : '';
+const guestText = () => B.guests > 1 ? B.guests + ' people, ' : '';
 function setErr(t) { $('#err').textContent = t || ''; }
 const newVisit = () => ({ guests: 1, date: null, time: null, name: '', phone: '', note: '' });
 B = newVisit();
@@ -302,18 +275,18 @@ function renderMenu(msg) {
   list.classList.toggle('g', tab === 0);
   if (tab === 0) { // massages: best seller first, the rest grouped by price and length
     const z = items[0], rest = items.slice(1), keys = [...new Set(rest.map(s => s.price + '|' + s.min))];
-    list.innerHTML = `<div class="item best"><div><b>${esc(label(z))}</b><span>${esc(z.name)}, our best seller</span><span class="m"><strong>${peso(z.price)}</strong> · ${duration(z.min)}</span></div>${btn(z, true)}</div><p class="all">Every massage below is full body too.</p>` +
+    list.innerHTML = `<div class="item best"><div><b>${esc(label(z))}</b><span>${esc(z.name)}, our best seller</span><span class="m"><strong>${peso(z.price)}</strong> for ${duration(z.min)}</span></div>${btn(z, true)}</div><p class="all">Every massage below is full body too.</p>` +
       keys.map(k => { const [p, m] = k.split('|').map(Number); return `<div class="pg"><h3>${peso(p)} <small>${duration(m)}</small></h3>${rest.filter(s => s.price === p && s.min === m).map(s => line(s)).join('')}</div>`; }).join('');
   } else list.innerHTML = items.map(s => line(s, true)).join('');
   $('#cartlink').textContent = CART.length ? `Cart (${CART.length})` : 'Cart';
   $('#toast').textContent = msg || ''; $('#toast').hidden = !msg;
   $('#cartbar').hidden = !CART.length;
-  if (CART.length) $('#cartsum').innerHTML = `<b>${peso(pricePerPerson())}</b> ${CART.length} service${CART.length > 1 ? 's' : ''} · ${duration(chosenMin())}`;
+  if (CART.length) $('#cartsum').innerHTML = `<b>${peso(pricePerPerson())}</b> ${CART.length} service${CART.length > 1 ? 's' : ''}, ${duration(chosenMin())}`;
 }
 function renderCart(el) {
-  if (!CART.length) { el.innerHTML = `<div class="step"><h1>Your cart is empty</h1><p class="sub">Add a massage, foot spa or nail service to start.</p><button class="btn full" data-sec="prices">See services</button></div>`; return; }
-  el.innerHTML = `<div class="step"><h1>Your cart</h1><div class="cart">` + cartItems().map(s => `<div class="line"><div><b>${esc(label(s))}</b><span>${subName(s) ? esc(subName(s)) + ', ' : ''}${duration(s.min)}</span></div><b>${peso(s.price)}</b><button data-rm="${s.id}" aria-label="Remove ${esc(label(s))}">×</button></div>`).join('') +
-    `<button class="more" data-sec="prices">+ Add another service</button></div>
+  if (!CART.length) { el.innerHTML = `<div class="step"><h1>Your cart is empty</h1><p class="sub">Add a massage, foot spa or nail service to start.</p><button class="btn" data-sec="prices">See services</button></div>`; return; }
+  el.innerHTML = `<div class="step"><h1>Your cart</h1><div>` + cartItems().map(s => `<div class="line"><div><b>${esc(label(s))}</b><small>${subName(s) ? esc(subName(s)) + ', ' : ''}${duration(s.min)}</small></div><b>${peso(s.price)}</b><button data-rm="${s.id}" aria-label="Remove ${esc(label(s))}">×</button></div>`).join('') +
+    `<button class="plain" data-sec="prices">+ Add another service</button></div>
     <div class="people"><span>How many people?<small>Everyone gets the same services</small></span><div><button data-g="-1" aria-label="One less person" ${B.guests === 1 ? 'disabled' : ''}>−</button><output aria-live="polite">${B.guests}</output><button data-g="1" aria-label="One more person" ${B.guests === MAX_GUESTS ? 'disabled' : ''}>+</button></div></div></div>`;
   el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { toggleItem(b.dataset.rm); renderStep(); });
   el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { B.guests += Number(b.dataset.g); B.time = null; renderStep(); });
@@ -342,7 +315,7 @@ function drawStep() {
       const top = i === 0 ? 'Today' : i === 1 ? 'Tmrw' : DN[d.getDay()];
       html += `<button class="opt" data-date="${key}" aria-pressed="${B.date === key}"><span>${top}</span><b>${d.getDate()}</b><span>${MN[d.getMonth()]}</span></button>`;
     }
-    el.innerHTML = `<div class="step"><h1>Pick a day</h1><p class="sub">${guestText()}${esc(showName())} · ${duration(chosenMin())}</p><div class="days">${html}</div></div>`;
+    el.innerHTML = `<div class="step"><h1>Pick a day</h1><p class="sub">${guestText()}${esc(showName())}, ${duration(chosenMin())}</p><div class="days">${html}</div></div>`;
     el.querySelectorAll('[data-date]').forEach(b => b.onclick = () => { B.date = b.dataset.date; B.time = null; renderStep(); });
     $('#next').disabled = !B.date;
   }
@@ -352,8 +325,8 @@ function drawStep() {
     loadTimes();
   }
   if (step === 4) {
-    el.innerHTML = `<div class="step"><h1>Almost done</h1><p class="sub">We'll use these to confirm your visit.</p>
-      <div class="summary"><strong>${esc(showName())}</strong><span class="muted">${guestText()}${duration(chosenMin())} · ${peso(chosenPrice())}${B.guests > 1 ? ' total' : ''}</span><span>${dateLabel(B.date)}, ${hm(B.time)} to ${hm(B.time + chosenMin())}</span></div>
+    el.innerHTML = `<div class="step"><h1>Your details</h1>
+      <div class="summary"><strong>${esc(showName())}</strong><span>${guestText()}${duration(chosenMin())}, ${peso(chosenPrice())}${B.guests > 1 ? ' total' : ''}</span><span>${dateLabel(B.date)}, ${hm(B.time)} to ${hm(B.time + chosenMin())}</span></div>
       <label class="f">Your name<input id="f-name" type="text" autocomplete="name" value="${esc(B.name)}" required></label>
       <label class="f">Mobile number<input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XX XXX XXXX" value="${esc(B.phone)}" required></label>
       <label class="f">Anything we should know? (optional)<small>Tell us if you are pregnant, injured or have a health condition.</small><textarea id="f-note" rows="2">${esc(B.note)}</textarea></label>
@@ -414,13 +387,13 @@ function drawTimes() {
     hours.push({ h, open: slots.some(t => Math.floor(t / 60) === h) });
   }
   const any = slots.length > 0;
-  let html = `<div class="step"><h1>Pick a time</h1><p class="sub">${dateLabel(B.date)}${B.time !== null ? `, ${hm(B.time)} to ${hm(B.time + chosenMin())}` : `. Your visit takes ${duration(chosenMin())}.`}${LAST_CALL[B.date] != null ? ` · Holiday hours: last call ${hm(lastCallMin(B.date))}` : ''}</p>`;
+  let html = `<div class="step"><h1>Pick a time</h1><p class="sub">${dateLabel(B.date)}${B.time !== null ? `, ${hm(B.time)} to ${hm(B.time + chosenMin())}` : `. Your visit takes ${duration(chosenMin())}.`}${LAST_CALL[B.date] != null ? ` Holiday hours, last call ${hm(lastCallMin(B.date))}` : ''}</p>`;
   if (any) {
-    html += `<p style="margin:0 0 8px">Hour</p><div class="times" style="grid-template-columns:repeat(3,minmax(0,1fr))">` +
+    html += `<p class="hint">Hour</p><div class="times">` +
       hours.map(x => x.open ? `<button class="opt" data-hour="${x.h}" aria-pressed="${B.hour === x.h}">${hourLabel(x.h)}</button>`
-                            : `<button class="opt" disabled>${hourLabel(x.h)} · Full</button>`).join('') + `</div>`;
+                            : `<button class="opt" disabled>${hourLabel(x.h)} full</button>`).join('') + `</div>`;
     if (B.hour !== null) {
-      html += `<p style="margin:18px 0 8px">Minutes</p><div class="times" style="grid-template-columns:repeat(3,minmax(0,1fr))">`;
+      html += `<p class="hint">Minutes</p><div class="times">`;
       for (let m = 0; m < 60; m += MINUTE_STEP) {
         const t = B.hour * 60 + m;
         if (B.date === ymd(new Date()) && t < new Date().getHours() * 60 + new Date().getMinutes() - 10) continue; // already past
@@ -428,7 +401,7 @@ function drawTimes() {
       }
       html += `</div>`;
     }
-  } else html += `<p class="muted">No open times left on this day. Please pick another day, or call 0966 283 8949.</p>`;
+  } else html += `<p>No open times left on this day. Please pick another day, or call 0966 283 8949.</p>`;
   $('#step').innerHTML = html + `</div>`;
   document.querySelectorAll('[data-hour]').forEach(b => b.onclick = () => {
     B.hour = Number(b.dataset.hour); const first = slots.find(t => Math.floor(t / 60) === B.hour);
