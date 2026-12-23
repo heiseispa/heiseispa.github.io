@@ -2,160 +2,186 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heisei Japanese Spa · Sta. Cruz, Laguna</title>
-<meta name="description" content="Japanese massage, foot spa and nail care in Sta. Cruz, Laguna. Book online in under a minute. Open from 1 PM, last call 7 PM.">
-<meta name="theme-color" content="#FBFAF7">
+<meta name="description" content="Japanese massage, foot spa and nail care in Sta. Cruz, Laguna. Open from 1 PM, last call 7 PM.">
+<meta name="theme-color" content="#FBF1E0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&family=Noto+Serif:wght@600&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#FBFAF7;--ink:#1C1A18;--muted:#5E5852;--line:#DDD7CF;--soft:#F1EDE7;--accent:#A4475C;--sakura:#E3A6B4;--serif:'Shippori Mincho','Noto Serif JP',Georgia,serif;--sans:'Noto Sans',system-ui,-apple-system,sans-serif}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
-a{color:inherit}
+:root{--ground:#FBF1E0;--on:#33241A;--mut:#6A5442;--card:#FFFDF8;--cardink:#33241A;--soft:#F1DFC1;--sel:#33241A;--selink:#FFFDF8;--btn:#4C5A3C;--btnink:#fff;--band:#4A3021;--bandink:#FBF1E0;--line:#33241A24;--price:#33241A;--r:14px;--ro:12px;--hw:700;--head:'Shippori Mincho','Noto Serif',serif;--body:'Noto Sans',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:64px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--ground);color:var(--on);font:17px/1.5 var(--body);overflow-x:clip}
+a{color:inherit}img{display:block;max-width:100%}
 button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
-.wrap{max-width:560px;margin:0 auto;padding:0 22px}
-header.top{position:sticky;top:0;z-index:5;background:rgba(251,250,247,.94);backdrop-filter:blur(6px);border-bottom:1px solid transparent}
-header.top .wrap{height:60px;display:flex;align-items:center;justify-content:space-between}
-.brand{font-family:var(--serif);font-size:20px;text-decoration:none}
-.icon-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:none;background:none;cursor:pointer;color:var(--ink);text-decoration:none}
-main{padding-bottom:96px}
+h1,h2,h3{font-family:var(--head);font-weight:var(--hw);margin:0;line-height:1.05;text-wrap:balance}
+p{margin:0}
 .view{display:none}.view.on{display:block}
-h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0}
-.muted{color:var(--muted)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;border-radius:4px;border:none;background:var(--ink);color:var(--bg);font-size:16px;letter-spacing:.04em;cursor:pointer;text-decoration:none}
-.btn[disabled]{opacity:.35;cursor:default}
+.pad{padding-inline:max(20px,calc((100vw - 1180px)/2))}
+header.top{position:sticky;top:0;z-index:5;background:var(--ground);display:flex;align-items:center;justify-content:space-between;gap:10px;height:64px;padding-inline:max(20px,calc((100vw - 1180px)/2))}
+.brand{font:var(--hw) 23px/1 var(--head);text-decoration:none;white-space:nowrap}
+header nav{display:flex;margin-right:-10px}
+header nav a{text-decoration:none;font-size:16px;font-weight:700;padding:12px 10px;white-space:nowrap}
+header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 30px;border-radius:var(--r);border:0;background:var(--btn);color:var(--btnink);font-size:18px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn[disabled]{opacity:.4;cursor:default}
 .btn.full{width:100%}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink);min-height:44px;padding:0 16px;font-size:15px;letter-spacing:0;white-space:nowrap}
-/* home */
-.hero{padding:34px 0 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
-.kanji{font-family:var(--serif);font-size:92px;line-height:1;letter-spacing:.08em}
-.eyebrow{font-family:var(--serif);font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--sakura);margin:6px 0}
-.hero h1{font-size:30px;line-height:1.3}
-.slides{position:relative;width:100%;aspect-ratio:4/3;margin-top:22px;overflow:hidden;background:var(--soft)}
-.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
-.slides img.on{opacity:1}
-.slide-dots{display:flex;justify-content:center;gap:4px;margin-top:4px}
-.slide-dots button{width:32px;height:32px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-.slide-dots button::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--line)}
-.slide-dots button[aria-current=true]::after{background:var(--ink)}
-@media (prefers-reduced-motion:reduce){.slides img{transition:none}}
-.section{padding:30px 0 0;display:flex;flex-direction:column;gap:12px}
-.section h2{font-size:22px}
-.feature{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;display:flex;flex-direction:column;gap:8px}
-.label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.incl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.incl div{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 6px;text-align:center;font-size:14px;line-height:1.3}
-.info p{margin:0}
-/* services */
-.page-head{padding:26px 0 6px}
-.page-head h1{font-size:32px}
-.soft{background:var(--soft);border-radius:6px;padding:12px 14px;font-size:14px;line-height:1.55;margin:0 0 18px;text-align:left}
-.soft b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
-.grace{background:var(--soft);border-radius:6px;padding:12px 14px;font-size:14px;line-height:1.55;margin:14px 0 0}
-.note{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;font-size:14px;line-height:1.6;margin:12px 0 0}
-.group{padding-top:26px}
-.group h2{font-family:var(--sans);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
-.svc{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
-.svc .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.svc .n{font-family:var(--serif);font-size:19px;line-height:1.25}
-.svc .d{font-size:14px;color:var(--muted);line-height:1.4}
-.svc .m{font-size:14px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--on);box-shadow:inset 0 0 0 2px var(--on);min-height:48px;padding:0 20px;font-size:16px}
+.svc{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%;text-align:left;background:none;border:0;padding:13px 0;cursor:pointer;min-height:48px}
+.svc:hover .n{text-decoration:underline;text-underline-offset:4px}
+.svc .d,.svc .l{display:block;font-size:15px;line-height:1.4}
+.svc .p{white-space:nowrap;flex:none}
+.opening{font-size:16px}
 /* booking */
+#v-book .wrap,#v-done .wrap{max-width:560px;margin:0 auto;padding:0 20px 60px}
+.muted,.step .sub{color:var(--mut)}
 .stepbar{display:flex;align-items:center;justify-content:space-between;padding-top:12px}
-.stepbar .icon-btn{margin-left:-12px}
-.step h1{font-size:28px;line-height:1.2;margin:6px 0 4px}
-.step .sub{margin:0 0 16px;color:var(--muted)}
+.icon-btn{width:44px;height:44px;margin-left:-12px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;cursor:pointer}
+.step h1{font-size:40px;margin:8px 0 8px}
+.step .sub{margin:0 0 20px}
 .opts{display:flex;flex-direction:column;gap:8px}
-.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 16px;border-radius:4px;border:1px solid var(--line);background:#fff;cursor:pointer;min-height:52px}
-.opt small{font-size:14px;white-space:nowrap;color:inherit}
-.opt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.opt[disabled]{background:transparent;border-style:dashed;color:#8A837C;cursor:default}
-.opt-group{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:18px 0 4px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 16px;border-radius:var(--ro);border:0;background:var(--card);color:var(--cardink);cursor:pointer;min-height:54px;font-size:16px}
+.opt small{font-size:14px;white-space:nowrap}
+.opt[aria-pressed=true]{background:var(--sel);color:var(--selink);font-weight:700}
+.opt[disabled]{background:transparent;box-shadow:inset 0 0 0 1px var(--mut);color:var(--mut);cursor:default}
+.opt-group{font:var(--hw) 20px/1.2 var(--head);margin:20px 0 2px}
 .days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .days .opt{flex-direction:column;justify-content:center;gap:0;padding:10px 4px;text-align:center}
-.days .opt b{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1.3}
-.days .opt span{font-size:12px}
+.days .opt b{font-size:22px;line-height:1.3}.days .opt span{font-size:13px}
 .times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.times .opt{justify-content:center}
-.lenbox{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.lenbox .opts{flex-direction:row}
-.lenbox .opt{justify-content:center;flex-direction:column;gap:0;text-align:center}
-.lenbox .opt.add{flex-direction:row;justify-content:space-between;text-align:left;gap:10px}
-label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;margin-bottom:16px}
-label.f input,label.f textarea{min-height:50px;padding:10px 2px;border:none;border-bottom:1px solid var(--ink);background:transparent;font:inherit;font-size:16px;border-radius:0;color:var(--ink)}
-label.f textarea{min-height:70px;resize:vertical}
-input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.summary{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin-bottom:20px;display:flex;flex-direction:column;gap:2px}
-.summary strong{font-family:var(--serif);font-weight:500;font-size:19px}
-.err{color:#9B2C2C;font-size:14px;margin:-6px 0 14px;min-height:0}
-.actions{padding-top:20px}
-.done{text-align:center;padding:56px 4px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.check{width:72px;height:72px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);display:flex;align-items:center;justify-content:center}
-.demo{background:#FFF4D6;color:#5C4500;font-size:13px;text-align:center;padding:8px 16px}
-.loading{padding:30px 0;color:var(--muted);text-align:center}
-/* nav */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-nav.tabs button{height:64px;border:none;background:none;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--muted)}
-nav.tabs button[aria-current=page]{color:var(--accent)}
-footer{padding:40px 0 10px;font-size:13px;color:var(--muted);text-align:center}
-@media (min-width:700px){.kanji{font-size:120px}.hero h1{font-size:36px}}
+.times .opt{justify-content:center;padding-inline:6px;text-align:center}
+.lenbox{margin-top:22px}.lenbox .opts{margin-top:8px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:16px;margin-bottom:16px}
+label.f input,label.f textarea{min-height:54px;padding:12px 14px;border:0;border-radius:var(--ro);background:var(--card);color:var(--cardink);font:inherit;font-size:17px;width:100%}
+label.f textarea{min-height:80px;resize:vertical}
+:is(input,textarea):focus,:is(button,a):focus-visible{outline:3px solid var(--on);outline-offset:3px}
+.summary{background:var(--card);color:var(--cardink);border-radius:var(--ro);padding:16px;margin-bottom:20px;display:flex;flex-direction:column;gap:2px}
+.summary .muted{color:inherit}.summary strong{font-size:19px}
+.grace{font-size:15px;line-height:1.55;margin:14px 0 0;text-align:left}
+.err{font-weight:700;font-size:16px;margin:10px 0 0}
+.actions{padding-top:16px}
+.done{text-align:center;padding:40px 0;display:flex;flex-direction:column;align-items:center;gap:16px}
+.check{width:76px;height:76px;border-radius:50%;background:var(--btn);color:var(--btnink);display:flex;align-items:center;justify-content:center}
+.demo{background:#fff;color:#222;font-size:14px;text-align:center;padding:8px 16px}
+.loading{padding:30px 0;text-align:center}
+@media (min-width:700px){header nav{gap:14px}.brand{font-size:27px}}
+
+.hero{position:relative;height:min(calc(100svh - 64px),760px);min-height:560px;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 100%}
+.hero .txt{position:relative;padding-top:18px;height:100%;display:flex;flex-direction:column;align-items:flex-start;padding-bottom:24px}
+.hero::before{content:'';position:absolute;inset:0 0 auto;height:62%;z-index:1;background:linear-gradient(var(--ground) 42%,transparent)}
+.hero .txt{z-index:2}
+.hero h1{font-size:clamp(50px,14.2vw,72px)}
+.hero p{margin-top:12px;font-weight:700}
+.hero .btn{margin-top:auto;width:100%}
+.opening{padding-block:20px;background:var(--band);color:var(--bandink)}
+#prices{padding-block:56px 40px}
+#prices h2{font-size:clamp(44px,11vw,76px)}
+#prices .incl{margin:14px 0 34px;max-width:32em}
+.lead{display:grid;gap:4px;width:100%;text-align:left;background:var(--card);color:var(--cardink);border:0;border-radius:4px;padding:22px 20px;cursor:pointer;margin-bottom:26px}
+.lead .n{font:700 30px/1.1 var(--head)}.lead .p{font:700 76px/1 var(--head)}
+.cols h3{font-size:28px;margin:30px 0 6px}
+.svc{border-top:1px solid var(--line)}.svc .n{font-weight:700;font-size:18px}.svc .p{font:700 23px/1 var(--head)}
+#visit{background:var(--band);color:var(--bandink)}
+#visit img{width:100%;aspect-ratio:16/9;object-fit:cover}
+#visit .txt{padding-block:36px 44px;display:grid;gap:16px;font-size:18px}
+#visit h2{font-size:44px}.tel{font:700 34px/1.2 var(--head);text-decoration:none}
+@media (min-width:800px){.hero{height:min(calc(100svh - 64px),720px)}.hero img{left:46%;width:54%;object-position:50% 88%}.hero::before{display:none}.hero .txt{padding-block:24px;padding-right:57vw;justify-content:center}.hero h1{font-size:clamp(60px,7.4vw,112px)}.hero p{font-size:20px}.hero .btn{width:auto;margin-top:32px}
+.lead{grid-template-columns:1fr auto;align-items:center;padding:30px 36px}.lead .n{font-size:44px}.lead .p{font-size:120px;grid-row:1/3;grid-column:2}
+.cols{columns:2;column-gap:64px}.cols>div{break-inside:avoid}.cols h3{margin-top:0;padding-top:22px}
+#visit{display:grid;grid-template-columns:54% 1fr;align-items:center}#visit img{height:100%;min-height:440px}#visit .txt{padding-left:56px}#visit h2{font-size:64px}}
+.svc .p,.lead .p{color:var(--price)}.lead{border-radius:14px}.hero .btn{box-shadow:0 6px 24px #0003}#prices h2,#visit h2{line-height:1.1}
+[hidden]{display:none!important}
+#prices{padding-block:52px 48px}#prices h2{font-size:clamp(40px,10.4vw,68px)}
+#prices .incl{margin:8px 0 22px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{border:0;border-radius:99px;background:none;min-height:48px;padding:0 13px;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--band);color:var(--bandink)}
+.item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.item b{display:block;font-size:18px;line-height:1.3}.item span{display:block;font-size:15px;color:var(--mut);line-height:1.45}
+.item .m{margin-top:3px;font-size:16px}.item .m strong{color:var(--price)}
+.item.best{background:var(--card);border:0;border-radius:14px;padding:20px;margin:8px 0}
+.best b{font:700 28px/1.2 var(--head)}.best .m{font-size:17px}.best .m strong{font:700 34px/1.2 var(--head)}
+.add{flex:none;min-width:92px;min-height:48px;border-radius:99px;border:0;background:none;box-shadow:inset 0 0 0 2px var(--btn);color:var(--on);font-weight:700;font-size:16px;cursor:pointer;padding:0 14px}
+.add[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+#cartbar{position:fixed;inset:auto 0 0;z-index:6;padding:10px max(14px,calc((100vw - 640px)/2)) calc(12px + env(safe-area-inset-bottom,0px))}
+#toast{background:var(--card);color:var(--cardink);border-radius:12px;padding:10px 16px;margin-bottom:8px;font-size:15px;box-shadow:0 4px 20px #0003}
+#cartbar button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;border:0;border-radius:14px;padding:0 20px;background:var(--btn);color:var(--btnink);cursor:pointer;box-shadow:0 6px 24px #0004;font-size:15px;text-align:left}
+#cartbar b{font-size:19px;margin-right:6px}#cartbar strong{white-space:nowrap;font-size:17px}
+#v-home.has-cart{padding-bottom:0}
+#v-book .actions{position:sticky;bottom:0;background:var(--ground);padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px))}
+#v-book .wrap{padding-bottom:0}
+.cart{margin-top:18px;background:var(--card);color:var(--cardink);border-radius:14px;padding:4px 18px}
+.line{display:flex;align-items:center;gap:8px;padding:13px 0;border-bottom:1px solid var(--line)}
+.line>div{flex:1}.line b{display:block;line-height:1.3}.line span{font-size:15px;color:var(--mut)}
+.line button{flex:none;width:44px;height:44px;margin-right:-12px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer}
+.more{border:0;background:none;font-weight:700;min-height:54px;padding:0;cursor:pointer;color:var(--price)}
+.people{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+.people div{display:flex;align-items:center;gap:6px}.people output{min-width:34px;text-align:center;font-weight:700;font-size:20px}
+.people button{width:48px;height:48px;border:0;border-radius:50%;background:var(--card);color:var(--cardink);font-size:24px;line-height:1;cursor:pointer}.people button[disabled]{opacity:.4;cursor:default}
+.people small{display:block;font-size:14px;color:var(--mut)}
+.total{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;font-weight:700}
+.total small{display:block;font-weight:400;font-size:15px;color:var(--mut)}.total b{font:700 34px/1 var(--head)}
+@media (min-width:800px){#prices{display:grid;grid-template-columns:400px 1fr;column-gap:64px;align-items:start}.side{position:sticky;top:96px}.item{padding:20px 0}.item.best{padding:26px 28px;margin-top:0}}
+
+.num,.best .m strong,.total b,#cartbar b{font-family:'Noto Serif',serif;font-weight:700;letter-spacing:-.02em}
+.hero h1{line-height:1.12}.hero h1 .num{font-size:.92em}
+.hero p{font-weight:400;font-size:17px;margin-top:14px}
+.hero::before{height:58%;background:linear-gradient(var(--ground) 52%,transparent)}
+.opening{background:var(--soft);color:var(--on)}
+#prices{padding-block:60px 56px}#prices h2{line-height:1.15}#prices .incl{margin:12px 0 26px}
+.tabs{margin-bottom:22px}.tabs button{background:var(--soft)}.tabs{gap:6px}.tabs button[aria-pressed=true]{background:var(--on);color:var(--card)}
+.item.best{padding:24px 22px;margin:0 0 34px;box-shadow:0 10px 34px #5b3b2614}.best b{margin-bottom:4px}.best span{font-size:16px}.best .m{margin-top:10px}
+.pg{margin-bottom:30px;break-inside:avoid}.pg h3{font:700 27px/1.2 'Noto Serif',serif;letter-spacing:-.02em;display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--on)}
+.pg h3 small{font:400 16px/1.4 var(--body);letter-spacing:0;color:var(--mut)}
+.item{padding:13px 0}.item b{font-size:18px}.item span{font-size:16px}.pg .item:last-child{border:0}
+.item .r{display:flex;align-items:center;gap:14px;flex:none}.item .r strong{font-size:17px}
+.add{min-width:0;width:48px;padding:0;border-radius:50%;box-shadow:none;background:var(--soft);font-size:24px;line-height:1;font-weight:400}
+.add[aria-pressed=true]{font-size:20px;font-weight:700}
+.best .add{width:auto;border-radius:99px;padding:0 24px;font-size:17px;font-weight:700;background:var(--btn);color:var(--btnink)}
+#visit .txt{gap:20px}.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.go a{display:inline-flex;align-items:center;min-height:54px;padding:0 24px;border-radius:14px;text-decoration:none;font-weight:700;background:var(--bandink);color:var(--band)}
+.go a+a{background:none;color:var(--bandink);box-shadow:inset 0 0 0 2px var(--bandink)}
+@media (min-width:800px){.hero::before{display:none}.hero h1{font-size:clamp(56px,6.6vw,100px)}.hero p{font-size:20px;margin-top:20px}
+#prices{display:block;padding-block:84px 72px}.side{position:static;display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:40px;margin-bottom:36px}#prices h2{font-size:60px}.side .incl{margin:12px 0 0!important;grid-row:2}.side .tabs{grid-row:1/3;grid-column:2;margin:0;flex-direction:row}.tabs button{padding:0 20px}
+.item.best{padding:32px 36px;margin-bottom:44px}.best b{font-size:38px}.best .m strong{font-size:44px}
+#svc-list.g{display:grid;grid-template-columns:1fr 1fr;column-gap:72px;align-items:start}#svc-list.g .best{grid-column:1/3}#svc-list.g .pg:nth-child(3){grid-area:2/2/4}#svc-list:not(.g){display:grid;grid-template-columns:1fr 1fr;column-gap:72px}}
+
+
+.item.best b{font:700 28px/1.2 var(--head)}.all{color:var(--mut);margin-bottom:22px}
+.add[aria-pressed=true]{background:var(--on);color:var(--card)}
+.num,.best .m strong,.total b,#cartbar b,.pg h3{font-weight:600}
+label.f small{font-size:15px;color:var(--mut);margin-top:-4px}[aria-invalid]{box-shadow:0 0 0 2px #9B2C2C}
+.pay{font-weight:700;margin-top:4px}.err{margin:0 0 10px;color:#8E2323}.err:empty{display:none}
+.step h1:focus{outline:none}.loading{display:grid;gap:16px;justify-items:center}
+.done{text-align:left;align-items:stretch;padding:28px 0 40px}.done h1{font-size:38px;line-height:1.12}
+.ticket{display:flex;gap:14px;background:var(--card);border-radius:14px;padding:26px 24px;box-shadow:0 10px 34px #5b3b2614}
+.tt{flex:1;display:grid;gap:14px}#d-when{font:700 31px/1.2 var(--head)}#d-what{list-style:none;margin:0;padding:0;font-weight:700;display:grid;gap:6px}
+#d-what small{display:block;font-weight:400;font-size:15px;color:var(--mut)}#d-info{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.kj{font:700 54px/1.05 var(--head);writing-mode:vertical-rl;flex:none;width:58px}
+@media (min-width:800px){.item.best b{font-size:38px}#svc-list.g .all{grid-column:1/3}#svc-list.g .pg:nth-child(3){grid-area:3/1/4}#svc-list.g .pg:nth-child(4){grid-area:3/2/5}}
 </style>
 </head>
 <body>
 <div id="demo" class="demo" hidden>Preview mode: bookings are not saved yet.</div>
-<header class="top"><div class="wrap">
-  <a class="brand" href="#home" data-go="home">Heisei</a>
-  <a class="icon-btn" href="tel:09662838949" aria-label="Call the spa"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></a>
-</div></header>
-
+<header class="top">
+  <a class="brand" href="#home" data-go="home"><span lang="ja" aria-hidden="true">平静</span> Heisei</a>
+  <nav aria-label="Main"><a href="#prices" data-sec="prices">Prices</a><a href="#visit" data-sec="visit">Visit us</a><a href="#cart" data-cart id="cartlink">Cart</a></nav>
+</header>
 <main>
-<!-- HOME -->
-<section id="v-home" class="view on"><div class="wrap">
-  <p class="soft" role="note"><b>Soft opening</b>We have just opened our doors and are still fine-tuning our service. Thank you for your patience and kind feedback while we settle in.</p>
-  <div class="hero">
-    <span class="kanji" aria-hidden="true">平静</span>
-    <span class="eyebrow">Heisei Japanese Spa</span>
-    <span class="dot" aria-hidden="true"></span>
-    <h1>Tranquil living,<br>balanced wellness.</h1>
-    <p class="muted" style="margin:0">Slow down for an hour. We'll take care of the rest.</p>
-    <button class="btn" data-book="">Book a visit</button>
-    <div class="slides" id="slides" aria-roledescription="carousel" aria-label="Photos of Heisei Japanese Spa"></div>
-    <div class="slide-dots" id="dots"></div>
-  </div>
-  <div class="section">
-    <div class="feature">
-      <p class="label">New best seller</p>
-      <h2 style="font-size:28px">Zhen Shin Seitai</h2>
-      <p class="muted" style="margin:0">Full body massage · 1 hour</p>
-      <div class="row" style="margin-top:6px"><span style="font-family:var(--serif);font-size:30px">₱499</span><button class="btn ghost" data-book="zhen">Book this</button></div>
-    </div>
-  </div>
-  <div class="section">
-    <h2>Every visit includes</h2>
-    <div class="incl"><div>Foot wash</div><div>Hot towel</div><div>Tea or coffee</div></div>
-  </div>
-  <div class="section info">
-    <h2>Visit us</h2>
-    <p class="muted">Quezon Ave, Sto. Angel Sur, Sta. Cruz, Laguna</p>
-    <p class="muted">Open from 1 PM · last call 7 PM</p>
-    <p class="muted">Walk-ins welcome · Free WiFi</p>
-    <p><a href="tel:09662838949" style="font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">Call 0966 283 8949</a></p>
-    <button class="btn full" data-book="">Book a massage</button>
-  </div>
-  <footer>Heisei Japanese Spa · Sta. Cruz, Laguna</footer>
-</div></section>
-
-<!-- SERVICES -->
-<section id="v-services" class="view"><div class="wrap">
-  <div class="page-head"><h1>Our services</h1></div>
-  <div id="svc-list"></div>
-</div></section>
+<section id="v-home" class="view on">
+  <div class="hero"><img src="photos/recliners-glow.jpg" alt="Cushioned recliners and wooden stools in the warm foot spa room at Heisei">
+    <div class="txt pad"><h1>Japanese massage from <span class="num">₱499</span></h1><p>Heisei Japanese Spa, Sta. Cruz, Laguna</p><button class="btn" data-sec="prices">Choose your services</button></div></div>
+  <div class="opening pad"><p role="note">We're in our soft opening. Thank you for your patience while we settle in.</p></div>
+  <div id="prices" class="pad"><div class="side"><h2>Choose your services</h2><p class="incl">Every visit includes a foot wash, a hot towel, and tea or coffee.</p><div class="tabs" id="ptabs"></div></div><div id="svc-list"></div></div>
+  <div id="visit"><img src="photos/storefront-warm.jpg" alt="The lit Heisei Japanese Spa sign on the building at dusk" loading="lazy"><div class="txt pad"><h2>Visit us</h2><p>Quezon Ave, Sto. Angel Sur<br>Sta. Cruz, Laguna</p>
+    <p>Open 1 PM, last call 7 PM<br>Walk-ins welcome, free WiFi</p>
+    <div class="go"><a href="https://www.google.com/maps/search/?api=1&amp;query=Heisei+Japanese+Spa+Quezon+Ave+Santa+Cruz+Laguna" target="_blank" rel="noopener">Open in Maps</a><a href="tel:09662838949">Call 0966 283 8949</a></div></div></div>
+  <div id="cartbar" hidden><p id="toast" role="status" hidden></p><button data-cart><span id="cartsum"></span><strong>View cart</strong></button></div>
+</section>
 
 <!-- BOOK -->
 <section id="v-book" class="view"><div class="wrap">
@@ -164,29 +190,20 @@ footer{padding:40px 0 10px;font-size:13px;color:var(--muted);text-align:center}
     <span class="muted" style="font-size:14px" id="stepno">Step 1 of 4</span>
   </div>
   <div id="step"></div>
-  <p class="err" id="err" role="alert"></p>
-  <div class="actions"><button class="btn full" id="next">Next</button></div>
+  <div class="actions"><p class="err" id="err" role="alert"></p><div class="total" id="sum" hidden></div><button class="btn full" id="next">Next</button></div>
 </div></section>
 
 <!-- DONE -->
 <section id="v-done" class="view"><div class="wrap">
-  <div class="done">
-    <div class="check"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <h1 style="font-size:32px;margin-top:8px">Thank you! You're booked.</h1>
-    <p id="done-sum" style="margin:0;font-size:17px"></p>
-    <p class="muted" style="margin:0">Please arrive 5 minutes early. If you need to change or cancel, call or text <a href="tel:09662838949">0966 283 8949</a>.</p>
-    <p class="grace">We hold each booking for <b>15 minutes</b>. If you asked for a specific therapist or service and arrive later than that, we may give them to a walk-in guest. Running late? Please call <a href="tel:09662838949">0966 283 8949</a> and we'll do our best to keep your spot.</p>
-    <button class="btn ghost" data-go="home" style="margin-top:12px">Back to home</button>
+  <div class="done"><h1>You're booked. Thank you!</h1>
+    <div class="ticket"><div class="tt"><p id="d-when"></p><ul id="d-what"></ul><p id="d-info"></p><p id="d-who"></p>
+      <p>Heisei Japanese Spa<br>Quezon Ave, Sto. Angel Sur<br>Sta. Cruz, Laguna</p></div><span class="kj" lang="ja" aria-hidden="true">平静</span></div>
+    <a class="btn full" href="https://www.google.com/maps/search/?api=1&amp;query=Heisei+Japanese+Spa+Quezon+Ave+Santa+Cruz+Laguna" target="_blank" rel="noopener">Open in Maps</a>
+    <p class="grace">Please arrive 5 minutes early. We hold your spot for <b>15 minutes</b>. Running late, changing or cancelling? Call or text <a href="tel:09662838949">0966 283 8949</a>.</p>
+    <button class="btn ghost" data-go="home">Back to home</button>
   </div>
 </div></section>
 </main>
-
-<nav class="tabs" aria-label="Main"><div class="in">
-  <button data-go="home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button>
-  <button data-go="services"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/></svg>Services</button>
-  <button data-book=""><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Book</button>
-</div></nav>
-
 <script src="config.js"></script>
 <script>
 /* Settings, prices and services are in config.js */
@@ -214,83 +231,110 @@ function show(v) {
   window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
-  const go = e.target.closest('[data-go]'); if (go) { e.preventDefault(); show(go.dataset.go); return; }
-  const bk = e.target.closest('[data-book]'); if (bk) { startBooking(bk.dataset.book); }
+  const sec = e.target.closest('[data-sec]'); if (sec) { e.preventDefault(); goHome(sec.dataset.sec); return; }
+  const go = e.target.closest('[data-go]'); if (go) { e.preventDefault(); goHome(); return; }
+  if (e.target.closest('[data-cart]')) { e.preventDefault(); openCart(); return; }
+  const it = e.target.closest('[data-item]'); if (it) { const id = it.dataset.item; toggleItem(id); $(`[data-item="${id}"]`).focus({ preventScroll: true }); return; }
+  const tb = e.target.closest('[data-tab]'); if (tb) { tab = Number(tb.dataset.tab); renderMenu(); $(`[data-tab="${tab}"]`).focus({ preventScroll: true }); }
 });
 
 /* ---------- services list ---------- */
-$('#svc-list').innerHTML = GROUPS.map(g => `<div class="group"><h2>${esc(g.name)}</h2>` + g.items.map(s => `
-  <div class="svc"><div class="t"><span class="n">${esc(s.name)}</span>${s.desc ? `<span class="d">${esc(s.desc)}</span>` : ''}
-  <span class="m">${len(s.min)} · ${peso(s.price)}</span></div>
-  <button class="btn ghost" data-book="${s.id}">Book</button></div>`).join('') + '</div>').join('');
-
-/* ---------- booking ---------- */
-const ADDON_IDS = new Set(GROUPS.filter(g => g.addon).flatMap(g => g.items.map(s => s.id)));
-function startBooking(id) {
-  const picked = id ? ALL.find(s => s.id === id) : null;
-  const isAddon = picked && ADDON_IDS.has(picked.id);
-  B = { svc: isAddon ? null : picked, addons: isAddon ? [picked.id] : [], second: null, guests: 1, short: false, date: null, time: null, name: '', phone: '', note: '' };
-  step = 1; // always show step 1 so customers can add extras
-  show('book'); renderStep();
+/* ---------- booking cart ---------- */
+// CART holds service ids for ONE person. Massages and extras use a bed first, then foot spa / nails use a seat.
+let CART = [];
+const MAX_GUESTS = 4, MAX_MIN = 300; // longest visit: 5 hours, so a 7 PM start ends by midnight
+const TABS = [
+  { name: 'Massage', one: true, items: GROUPS.filter(g => !g.addon).flatMap(g => g.items).filter(s => s.res === 'bed') },
+  { name: 'Foot spa', one: true, items: GROUPS.find(g => g.name === 'Japanese foot spa').items },
+  { name: 'Nails', items: GROUPS.find(g => g.name === 'Basic nail care').items },
+  { name: 'Extras', items: GROUPS.filter(g => g.addon).flatMap(g => g.items) }
+];
+let tab = 0;
+// Plain English first; the Japanese name stays underneath (and in the Google Sheet).
+const PLAIN = {
+  zhen: 'Full body massage', koshi: 'Back and hips massage', senaka: 'Back and shoulders massage', ashite: 'Massage with hand and foot reflex',
+  ventoza: 'Massage with ventosa', kazan: 'Hot stone massage', take: 'Bamboo massage', kami: 'Massage, hair spa and body scrub',
+  sauna: 'Massage and sauna', air: 'Massage with air cupping', mimi: 'Massage with ear candling',
+  ftrad: 'Foot spa and pedicure', frelax: 'Foot spa, manicure and pedicure', fult: 'Foot spa with hot stone massage'
+};
+const EXTRA = { ftrad: 'with scrub', frelax: 'with foot reflex and lemon', fult: 'with scrub, manicure / pedicure, foot reflex and lemon' };
+const label = s => PLAIN[s.id] || s.name.replace(/ only$/, '');
+const subName = s => PLAIN[s.id] ? s.name : '';
+const subLine = s => [subName(s), EXTRA[s.id]].filter(Boolean).join(', ');
+const tabOf = id => TABS.find(t => t.items.some(s => s.id === id));
+function cartItems() {
+  const items = CART.map(id => ALL.find(s => s.id === id)), rank = s => s.res === 'seat' ? 2 : tabOf(s.id).one ? 0 : 1;
+  return items.sort((a, b) => rank(a) - rank(b));
 }
-const MAX_GUESTS = 4;
-const addonList = () => B.addons.map(a => ALL.find(s => s.id === a));
-const secondSvc = () => B.second ? ALL.find(s => s.id === B.second) : null;
-const canHaveSecond = () => !!B.svc && B.svc.res === 'bed';
-// Time blocks for ONE person: the massage/add-ons on a bed, then an optional foot spa / nail service on a seat.
 function segments() {
-  const first = (B.svc ? (B.short ? 60 : B.svc.min) : 0) + addonList().reduce((t, a) => t + a.min, 0);
-  const segs = [{ res: B.svc ? B.svc.res : 'bed', off: 0, min: first }];
-  const s2 = secondSvc(); if (s2) segs.push({ res: s2.res, off: first, min: s2.min });
-  return segs.filter(x => x.min > 0);
+  const segs = []; let off = 0;
+  cartItems().forEach(s => { const l = segs[segs.length - 1]; if (l && l.res === s.res) l.min += s.min; else segs.push({ res: s.res, off, min: s.min }); off += s.min; });
+  return segs;
 }
-function chosenMin() { return segments().reduce((t, x) => Math.max(t, x.off + x.min), 0); }
-function pricePerPerson() { const s2 = secondSvc(); return (B.svc ? (B.short ? 499 : B.svc.price) : 0) + addonList().reduce((t, a) => t + a.price, 0) + (s2 ? s2.price : 0); }
-function chosenPrice() { return pricePerPerson() * B.guests; }
-function chosenRes() { return segments()[0].res; }
-function chosenName() {
-  const parts = []; if (B.svc) parts.push(B.svc.name + (B.short ? ' (1 hr)' : ''));
-  const s2 = secondSvc();
-  return parts.concat(addonList().map(a => a.name)).concat(s2 ? [s2.name] : []).join(' + ');
-}
+const chosenMin = () => cartItems().reduce((t, s) => t + s.min, 0);
+const pricePerPerson = () => cartItems().reduce((t, s) => t + s.price, 0);
+const chosenPrice = () => pricePerPerson() * B.guests;
+const chosenRes = () => segments()[0].res;
+const chosenName = () => cartItems().map(s => s.name).join(' + ');
+const showName = () => cartItems().map(label).join(' + ');
+const duration = m => { const h = Math.floor(m / 60), r = m % 60; return [h ? h + (h > 1 ? ' hrs' : ' hr') : '', r ? r + ' mins' : ''].filter(Boolean).join(' '); };
 const guestText = () => B.guests > 1 ? B.guests + ' people · ' : '';
 function setErr(t) { $('#err').textContent = t || ''; }
+const newVisit = () => ({ guests: 1, date: null, time: null, name: '', phone: '', note: '' });
+B = newVisit();
 
-function renderStep() {
+function toggleItem(id) {
+  let msg = '';
+  if (CART.includes(id)) CART = CART.filter(x => x !== id);
+  else {
+    const t = tabOf(id), old = t.one ? CART.find(x => t.items.some(s => s.id === x)) : null, before = CART;
+    CART = CART.filter(x => x !== old).concat(id);
+    if (chosenMin() > MAX_MIN) { CART = before; msg = 'That is more than 5 hours in one visit. Please remove something first.'; }
+    else if (old) msg = `${label(ALL.find(s => s.id === id))} replaced ${label(ALL.find(s => s.id === old))}. One ${t.name.toLowerCase()} per person.`;
+  }
+  B.time = null; renderMenu(msg);
+}
+function renderMenu(msg) {
+  $('#ptabs').innerHTML = TABS.map((t, i) => `<button data-tab="${i}" aria-pressed="${i === tab}">${t.name}</button>`).join('');
+  const btn = (s, best) => { const on = CART.includes(s.id); return `<button class="add" data-item="${s.id}" aria-pressed="${on}" aria-label="${on ? 'Remove' : 'Add'} ${esc(label(s))}">${best ? (on ? 'Added ✓' : 'Add') : on ? '✓' : '+'}</button>`; };
+  const line = (s, price) => `<div class="item"><div><b>${esc(label(s))}</b>${subLine(s) ? `<span>${esc(subLine(s))}</span>` : ''}${price ? `<span>${duration(s.min)}</span>` : ''}</div><div class="r">${price ? `<strong>${peso(s.price)}</strong>` : ''}${btn(s)}</div></div>`;
+  const items = TABS[tab].items, list = $('#svc-list');
+  list.classList.toggle('g', tab === 0);
+  if (tab === 0) { // massages: best seller first, the rest grouped by price and length
+    const z = items[0], rest = items.slice(1), keys = [...new Set(rest.map(s => s.price + '|' + s.min))];
+    list.innerHTML = `<div class="item best"><div><b>${esc(label(z))}</b><span>${esc(z.name)}, our best seller</span><span class="m"><strong>${peso(z.price)}</strong> · ${duration(z.min)}</span></div>${btn(z, true)}</div><p class="all">Every massage below is full body too.</p>` +
+      keys.map(k => { const [p, m] = k.split('|').map(Number); return `<div class="pg"><h3>${peso(p)} <small>${duration(m)}</small></h3>${rest.filter(s => s.price === p && s.min === m).map(s => line(s)).join('')}</div>`; }).join('');
+  } else list.innerHTML = items.map(s => line(s, true)).join('');
+  $('#cartlink').textContent = CART.length ? `Cart (${CART.length})` : 'Cart';
+  $('#toast').textContent = msg || ''; $('#toast').hidden = !msg;
+  $('#cartbar').hidden = !CART.length;
+  if (CART.length) $('#cartsum').innerHTML = `<b>${peso(pricePerPerson())}</b> ${CART.length} service${CART.length > 1 ? 's' : ''} · ${duration(chosenMin())}`;
+}
+function renderCart(el) {
+  if (!CART.length) { el.innerHTML = `<div class="step"><h1>Your cart is empty</h1><p class="sub">Add a massage, foot spa or nail service to start.</p><button class="btn full" data-sec="prices">See services</button></div>`; return; }
+  el.innerHTML = `<div class="step"><h1>Your cart</h1><div class="cart">` + cartItems().map(s => `<div class="line"><div><b>${esc(label(s))}</b><span>${subName(s) ? esc(subName(s)) + ', ' : ''}${duration(s.min)}</span></div><b>${peso(s.price)}</b><button data-rm="${s.id}" aria-label="Remove ${esc(label(s))}">×</button></div>`).join('') +
+    `<button class="more" data-sec="prices">+ Add another service</button></div>
+    <div class="people"><span>How many people?<small>Everyone gets the same services</small></span><div><button data-g="-1" aria-label="One less person" ${B.guests === 1 ? 'disabled' : ''}>−</button><output aria-live="polite">${B.guests}</output><button data-g="1" aria-label="One more person" ${B.guests === MAX_GUESTS ? 'disabled' : ''}>+</button></div></div></div>`;
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { toggleItem(b.dataset.rm); renderStep(); });
+  el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { B.guests += Number(b.dataset.g); B.time = null; renderStep(); });
+}
+
+function refocus(draw) {
+  const a = document.activeElement, k = a && a.closest('#step') && a.getAttributeNames().find(n => /^data-/.test(n)), v = k && a.getAttribute(k);
+  draw(); const el = k && document.querySelector(`#step [${k}="${v}"]`); if (el && !el.disabled) el.focus({ preventScroll: true });
+}
+function renderStep() { refocus(drawStep); }
+function renderTimes() { refocus(drawTimes); }
+function drawStep() {
   setErr('');
   $('#stepno').textContent = 'Step ' + step + ' of 4';
-  $('#next').textContent = step === 4 ? 'Confirm booking' : 'Next';
+  $('#next').textContent = ['Choose a day', 'Choose a time', 'Enter your details', 'Confirm booking'][step - 1];
+  $('#next').hidden = step === 1 && !CART.length;
+  $('#stepno').hidden = $('#next').hidden;
+  $('#sum').hidden = step !== 1 || !CART.length;
+  if (!$('#sum').hidden) $('#sum').innerHTML = `<span>Total<small>${duration(chosenMin())}${B.guests > 1 ? ' each' : ''}</small></span><b>${peso(chosenPrice())}</b>`;
   const el = $('#step');
-  if (step === 1) {
-    const mainGroups = GROUPS.filter(g => !g.addon), addGroups = GROUPS.filter(g => g.addon);
-    const seconds = GROUPS.filter(g => !g.addon).flatMap(g => g.items).filter(s => s.res === 'seat');
-    el.innerHTML = `<div class="step"><h1>What would help today?</h1><p class="sub">Choose a service, then add extras if you like.</p>` +
-      `<p style="margin:0 0 8px">How many people?</p><div class="days" style="grid-template-columns:repeat(${MAX_GUESTS},minmax(0,1fr));margin-bottom:6px">` +
-      Array.from({ length: MAX_GUESTS }, (_, i) => `<button class="opt" data-guests="${i + 1}" aria-pressed="${B.guests === i + 1}"><b>${i + 1}</b></button>`).join('') + `</div>` +
-      (B.guests > 1 ? `<p class="muted" style="font-size:14px;margin:6px 0 0">Everyone gets the same service. For different services, make one booking per person.</p>` : '') +
-      `<div class="opts">` +
-      mainGroups.map(g => `<p class="opt-group">${esc(g.name)}</p>` + g.items.map(s =>
-        `<button class="opt" data-svc="${s.id}" aria-pressed="${!!B.svc && B.svc.id === s.id}"><span>${esc(s.name)}</span><small>${len(s.min)} · ${peso(s.price)}</small></button>`).join('')).join('') +
-      `</div>` +
-      (canHaveSecond() ? `<div class="lenbox"><p style="margin:0">Add a foot spa or nail service after <span class="muted">(optional)</span></p><div class="opts" style="flex-direction:column">` +
-        seconds.map(s => `<button class="opt add" data-second="${s.id}" aria-pressed="${B.second === s.id}"><span>${B.second === s.id ? '✓ ' : '+ '}${esc(s.name)}</span><small>${len(s.min)} · ${peso(s.price)}</small></button>`).join('') + `</div></div>` : '') +
-      `<div class="lenbox"><p style="margin:0">Add-ons <span class="muted">(optional, pick any)</span></p><div class="opts" style="flex-direction:column">` +
-      addGroups.flatMap(g => g.items).map(s =>
-        `<button class="opt add" data-add="${s.id}" aria-pressed="${B.addons.includes(s.id)}"><span>${B.addons.includes(s.id) ? '✓ ' : '+ '}${esc(s.name)}</span><small>${len(s.min)} · ${peso(s.price)}</small></button>`).join('') +
-      `</div></div>` +
-      (B.svc || B.addons.length ? `<div class="summary" style="margin:18px 0 0"><span class="muted" style="font-size:14px">Your visit</span><strong>${esc(chosenName())}</strong><span>${guestText()}${len(chosenMin())} · ${peso(chosenPrice())}${B.guests > 1 ? ' total' : ''}</span></div>` : '') + `</div>`;
-    el.querySelectorAll('[data-guests]').forEach(b => b.onclick = () => { B.guests = Number(b.dataset.guests); B.time = null; renderStep(); });
-    el.querySelectorAll('[data-second]').forEach(b => b.onclick = () => { B.second = B.second === b.dataset.second ? null : b.dataset.second; B.time = null; renderStep(); });
-    el.querySelectorAll('[data-svc]').forEach(b => b.onclick = () => {
-      const s = ALL.find(x => x.id === b.dataset.svc);
-      B.svc = B.svc && B.svc.id === s.id ? null : s; B.short = false; B.time = null; if (!canHaveSecond()) B.second = null; renderStep();
-    });
-    el.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { B.short = b.dataset.len === 'short'; B.time = null; renderStep(); });
-    el.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
-      const id = b.dataset.add; B.addons = B.addons.includes(id) ? B.addons.filter(x => x !== id) : B.addons.concat(id); B.time = null; renderStep();
-    });
-    $('#next').disabled = !(B.svc || B.addons.length);
-  }
+  if (step === 1) { renderCart(el); $('#next').disabled = false; }
   if (step === 2) {
     const now = new Date(); let html = '';
     for (let i = 0; i < DAYS_AHEAD; i++) {
@@ -298,7 +342,7 @@ function renderStep() {
       const top = i === 0 ? 'Today' : i === 1 ? 'Tmrw' : DN[d.getDay()];
       html += `<button class="opt" data-date="${key}" aria-pressed="${B.date === key}"><span>${top}</span><b>${d.getDate()}</b><span>${MN[d.getMonth()]}</span></button>`;
     }
-    el.innerHTML = `<div class="step"><h1>Pick a day</h1><p class="sub">${guestText()}${esc(chosenName())} · ${len(chosenMin())}</p><div class="days">${html}</div></div>`;
+    el.innerHTML = `<div class="step"><h1>Pick a day</h1><p class="sub">${guestText()}${esc(showName())} · ${duration(chosenMin())}</p><div class="days">${html}</div></div>`;
     el.querySelectorAll('[data-date]').forEach(b => b.onclick = () => { B.date = b.dataset.date; B.time = null; renderStep(); });
     $('#next').disabled = !B.date;
   }
@@ -309,12 +353,13 @@ function renderStep() {
   }
   if (step === 4) {
     el.innerHTML = `<div class="step"><h1>Almost done</h1><p class="sub">We'll use these to confirm your visit.</p>
-      <div class="summary"><strong>${esc(chosenName())}</strong><span class="muted">${guestText()}${len(chosenMin())} · ${peso(chosenPrice())}${B.guests > 1 ? ' total' : ''}</span><span>${dateLabel(B.date)} at ${hm(B.time)}</span></div>
+      <div class="summary"><strong>${esc(showName())}</strong><span class="muted">${guestText()}${duration(chosenMin())} · ${peso(chosenPrice())}${B.guests > 1 ? ' total' : ''}</span><span>${dateLabel(B.date)}, ${hm(B.time)} to ${hm(B.time + chosenMin())}</span></div>
       <label class="f">Your name<input id="f-name" type="text" autocomplete="name" value="${esc(B.name)}" required></label>
       <label class="f">Mobile number<input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XX XXX XXXX" value="${esc(B.phone)}" required></label>
-      <label class="f">Anything we should know? (optional)<textarea id="f-note" rows="2">${esc(B.note)}</textarea></label>
+      <label class="f">Anything we should know? (optional)<small>Tell us if you are pregnant, injured or have a health condition.</small><textarea id="f-note" rows="2">${esc(B.note)}</textarea></label>
+      <p class="pay">Nothing to pay now. Pay at the spa: cash, GCash or BDO transfer.</p>
       <p class="grace">We hold each booking for <b>15 minutes</b>. If you asked for a specific therapist or service and arrive later than that, we may give them to a walk-in guest. Running late? Please call <a href="tel:09662838949">0966 283 8949</a> and we'll do our best to keep your spot.</p></div>`;
-    ['name','phone','note'].forEach(k => $('#f-' + k).oninput = e => { B[k] = e.target.value; });
+    ['name','phone','note'].forEach(k => $('#f-' + k).oninput = e => { B[k] = e.target.value; e.target.removeAttribute('aria-invalid'); setErr(''); });
     $('#next').disabled = false;
   }
 }
@@ -325,7 +370,7 @@ function dateLabel(key) { const [y,m,d] = key.split('-').map(Number); const dt =
 function usage(bookings) {
   const u = {};
   bookings.forEach(b => (b.segs || [{ res: b.res, off: 0, min: b.min }]).forEach(sg => {
-    for (let t = b.start + sg.off; t < b.start + sg.off + sg.min; t += 10) { const k = u[t] || (u[t] = { bed:0, seat:0, staff:0 }); k[sg.res]++; k.staff++; }
+    for (let t = Math.floor((b.start + sg.off) / 10) * 10; t < b.start + sg.off + sg.min; t += 10) { const k = u[t] || (u[t] = { bed:0, seat:0, staff:0 }); k[sg.res]++; k.staff++; }
   }));
   return u;
 }
@@ -334,14 +379,13 @@ function fits(u, start, segs, n) {
 }
 async function fetchBookings(date) {
   if (!BOOKING_URL) return [];
-  const r = await fetch(BOOKING_URL + '?action=day&date=' + encodeURIComponent(date));
-  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'failed');
+  const j = await ask(BOOKING_URL + '?action=day&date=' + encodeURIComponent(date), {}, 20000); if (!j.ok) throw new Error(j.error || 'failed');
   return j.bookings;
 }
 async function loadTimes() {
   const date = B.date; let bookings;
   try { bookings = await fetchBookings(date); }
-  catch (e) { if (step === 3 && B.date === date) $('#step .loading').textContent = 'We could not load times. Please check your connection, or call 0966 283 8949.'; return; }
+  catch (e) { if (step === 3 && B.date === date) { $('#step .loading').innerHTML = '<p>We could not load the times. Your signal may be weak.</p><button class="btn" id="retry">Try again</button><p>Or call <a href="tel:09662838949">0966 283 8949</a>.</p>'; $('#retry').onclick = renderStep; } return; }
   if (step !== 3 || B.date !== date) return;
   B.slots = openStarts(bookings, date);
   if (B.time !== null && !B.slots.includes(B.time)) B.time = null;
@@ -361,15 +405,16 @@ function openStarts(bookings, date) {
   return out;
 }
 const hourLabel = h => (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM');
-function renderTimes() {
+function drawTimes() {
   const slots = B.slots, hours = [];
   for (let h = OPEN_HOUR; h < CLOSE_HOUR; h++) {
     if (h * 60 + chosenMin() > CLOSE_HOUR * 60 && !slots.some(t => Math.floor(t / 60) === h)) continue;
     if (h * 60 > lastCallMin(B.date)) continue;
+    if (B.date === ymd(new Date()) && h * 60 + 60 <= new Date().getHours() * 60 + new Date().getMinutes()) continue; // already past today
     hours.push({ h, open: slots.some(t => Math.floor(t / 60) === h) });
   }
   const any = slots.length > 0;
-  let html = `<div class="step"><h1>Pick a time</h1><p class="sub">${dateLabel(B.date)}${LAST_CALL[B.date] != null ? ` · Holiday hours: last call ${hm(lastCallMin(B.date))}` : ''}</p>`;
+  let html = `<div class="step"><h1>Pick a time</h1><p class="sub">${dateLabel(B.date)}${B.time !== null ? `, ${hm(B.time)} to ${hm(B.time + chosenMin())}` : `. Your visit takes ${duration(chosenMin())}.`}${LAST_CALL[B.date] != null ? ` · Holiday hours: last call ${hm(lastCallMin(B.date))}` : ''}</p>`;
   if (any) {
     html += `<p style="margin:0 0 8px">Hour</p><div class="times" style="grid-template-columns:repeat(3,minmax(0,1fr))">` +
       hours.map(x => x.open ? `<button class="opt" data-hour="${x.h}" aria-pressed="${B.hour === x.h}">${hourLabel(x.h)}</button>`
@@ -378,6 +423,7 @@ function renderTimes() {
       html += `<p style="margin:18px 0 8px">Minutes</p><div class="times" style="grid-template-columns:repeat(3,minmax(0,1fr))">`;
       for (let m = 0; m < 60; m += MINUTE_STEP) {
         const t = B.hour * 60 + m;
+        if (B.date === ymd(new Date()) && t < new Date().getHours() * 60 + new Date().getMinutes() - 10) continue; // already past
         html += slots.includes(t) ? `<button class="opt" data-time="${t}" aria-pressed="${B.time === t}">${hm(t)}</button>` : `<button class="opt" disabled>${hm(t)}</button>`;
       }
       html += `</div>`;
@@ -388,52 +434,87 @@ function renderTimes() {
     B.hour = Number(b.dataset.hour); const first = slots.find(t => Math.floor(t / 60) === B.hour);
     B.time = first; renderTimes(); const mm = document.querySelectorAll('[data-time]'); if (mm.length) mm[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
   });
-  document.querySelectorAll('[data-time]').forEach(b => b.onclick = () => { B.time = Number(b.dataset.time); renderTimes(); });
+  document.querySelectorAll('[data-time]').forEach(b => b.onclick = () => { B.time = Number(b.dataset.time); setErr(''); renderTimes(); });
   $('#next').disabled = B.time === null;
 }
 
-$('#back').onclick = () => { if (step === 1) { show('home'); return; } step--; renderStep(); };
+/* ---------- moving between screens (phone Back button works too) ---------- */
+let sending = false, histOK = true, notice = '';
+const push = s => { try { history.pushState(s, ''); } catch { histOK = false; } };
+const swap = s => { try { history.replaceState(s, ''); } catch { histOK = false; } };
+const toPrices = () => { show('home'); $('#prices').scrollIntoView(); };
+function goStep(n) { step = n; show('book'); renderStep(); push({ v: 'book', step: n }); const h = $('#step h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+function openCart() { goStep(1); }
+function goHome(section) { if (!$('#v-home').classList.contains('on')) push({ v: 'home' }); show('home'); if (section) document.getElementById(section).scrollIntoView(); }
+addEventListener('popstate', e => {
+  const s = e.state || { v: 'home' };
+  if (sending) { push({ v: 'book', step: 4 }); return; }
+  if (s.v === 'book' && CART.length) {
+    step = s.step > 2 && !B.date ? 2 : s.step > 3 && B.time === null ? 3 : s.step;
+    show('book'); renderStep(); setErr(notice); notice = '';
+  } else if (CART.length) toPrices(); else show('home');
+});
+$('#back').onclick = () => {
+  if (sending) return;
+  if (histOK && history.state && history.state.v === 'book') { history.back(); return; }
+  if (step === 1) toPrices(); else { step--; renderStep(); window.scrollTo(0, 0); }
+};
+
+/* ---------- keep the booking if the page is refreshed (this tab only) ---------- */
+const KEEP = 'heisei-booking';
+function keep() { try { sessionStorage.setItem(KEEP, JSON.stringify({ cart: CART, b: B, at: Date.now() })); } catch {} }
+function restore() {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(KEEP)); if (!s || Date.now() - s.at > 3 * 3600e3) return;
+    CART = s.cart.filter(id => ALL.some(x => x.id === id));
+    B = { ...newVisit(), guests: s.b.guests, name: s.b.name, phone: s.b.phone, note: s.b.note, id: s.b.id, key: s.b.key, date: s.b.date >= ymd(new Date()) ? s.b.date : null };
+  } catch {}
+}
+['pagehide', 'visibilitychange', 'click', 'input'].forEach(t => addEventListener(t, keep));
+
+/* ---------- send the booking ---------- */
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+async function ask(url, opts, ms) { // fetch that gives up after a while instead of waiting forever
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(url, { ...opts, signal: c.signal }); return await r.json(); } finally { clearTimeout(t); }
+}
+function setSending(on) {
+  sending = on; document.querySelector('header.top').inert = on; $('#step').inert = on; $('#back').disabled = on; $('#next').disabled = on;
+  if (on) $('#next').textContent = 'Booking…';
+}
+const showPhone = p => p.replace(/^\+63/, '0').replace(/^(\d{4})(\d{3})(\d{4})$/, '$1 $2 $3');
 $('#next').onclick = async () => {
-  if (step < 4) { step++; renderStep(); return; }
+  if (sending) return;
+  if (step < 4) { goStep(step + 1); return; }
   const phone = B.phone.replace(/[^0-9+]/g, '');
-  if (B.name.trim().length < 2) return setErr('Please enter your name.');
-  if (!/^(09\d{9}|\+639\d{9})$/.test(phone)) return setErr('Please enter a mobile number like 0917 123 4567.');
-  const btn = $('#next'); btn.disabled = true; btn.textContent = 'Booking…';
+  const wrong = (id, t) => { setErr(t); $(id).setAttribute('aria-invalid', 'true'); $(id).focus(); };
+  if (B.name.trim().length < 2) return wrong('#f-name', 'Please enter your name.');
+  if (!/^(09\d{9}|\+639\d{9})$/.test(phone)) return wrong('#f-phone', 'Please enter a mobile number like 0917 123 4567.');
+  setErr('');
   const payload = { action: 'book', date: B.date, start: B.time, min: chosenMin(), res: chosenRes(), segs: segments(), guests: B.guests,
     service: chosenName(), price: pricePerPerson(), name: B.name.trim(), phone, note: B.note.trim() };
-  try {
-    if (BOOKING_URL) {
-      const r = await fetch(BOOKING_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-      const j = await r.json();
-      if (!j.ok) { if (j.error === 'full') { setErr('Sorry, someone just took that time. Please pick another.'); step = 3; renderStep(); return; } throw new Error(j.error); }
-    }
-    $('#done-sum').innerHTML = `${B.guests > 1 ? B.guests + ' people · ' : ''}${esc(payload.service)}<br>${dateLabel(B.date)} at ${hm(B.time)}`;
-    show('done');
-  } catch (e) {
-    setErr('Something went wrong and your booking was not saved. Please try again, or call 0966 283 8949.');
-    btn.disabled = false; btn.textContent = 'Confirm booking';
+  const key = JSON.stringify(payload);          // the same booking keeps the same id,
+  if (B.key !== key) { B.key = key; B.id = newId(); } // so trying again can't save it twice
+  payload.id = B.id; keep(); setSending(true);
+  let j = { ok: true };
+  try { if (BOOKING_URL) j = await ask(BOOKING_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }, 45000); }
+  catch { j = null; }
+  setSending(false); $('#next').textContent = 'Confirm booking';
+  if (!j) { $('#next').textContent = 'Try again'; return setErr("We didn't get an answer, maybe a weak signal. Please tap Try again, or call 0966 283 8949 to check your booking."); }
+  if (!j.ok && j.error === 'full') { 
+    B.time = null; notice = 'Sorry, someone just took that time. Please pick another.';
+    if (histOK) return history.back(); // back to the times, with the reason shown
+    step = 3; renderStep(); setErr(notice); notice = ''; return;
   }
+  if (!j.ok) return setErr('Something went wrong and your booking was not saved. Please try again, or call 0966 283 8949.');
+  $('#d-when').innerHTML = `${dateLabel(B.date)}<br>${hm(B.time)}`;
+  $('#d-what').innerHTML = cartItems().map(s => `<li>${esc(label(s))}${subName(s) ? `<small>${esc(subName(s))}</small>` : ''}</li>`).join('');
+  $('#d-info').innerHTML = `${B.guests > 1 ? `${B.guests} people<br>` : ''}Ends around ${hm(B.time + chosenMin())}<br><b>${peso(chosenPrice())}</b>, pay at the spa`;
+  $('#d-who').innerHTML = `Booked for ${esc(payload.name)}<br>${showPhone(phone)}`;
+  CART = []; B = newVisit(); keep(); renderMenu(); swap({ v: 'done' }); show('done');
 };
 if (!BOOKING_URL) $('#demo').hidden = false;
-
-/* ---------- slideshow ---------- */
-(function () {
-  const box = $('#slides'), dots = $('#dots'); let i = 0, timer = null;
-  box.innerHTML = PHOTOS.map((p, k) => `<img src="${p.src}" alt="${esc(p.alt)}" style="object-position:${p.pos || 'center'}" ${k ? 'loading="lazy"' : ''} class="${k ? '' : 'on'}">`).join('');
-  dots.innerHTML = PHOTOS.length > 1 ? PHOTOS.map((p, k) => `<button aria-label="Show photo ${k + 1}" aria-current="${k === 0}"></button>`).join('') : '';
-  const imgs = box.querySelectorAll('img'), btns = dots.querySelectorAll('button');
-  function go(n) { i = (n + PHOTOS.length) % PHOTOS.length; imgs.forEach((im, k) => im.classList.toggle('on', k === i)); btns.forEach((b, k) => b.setAttribute('aria-current', k === i)); }
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  function start() { stop(); if (!still.matches && PHOTOS.length > 1 && !document.hidden) timer = setInterval(() => go(i + 1), SLIDE_SECONDS * 1000); }
-  function stop() { clearInterval(timer); timer = null; }
-  btns.forEach((b, k) => b.onclick = () => { go(k); start(); });
-  let x0 = null;
-  box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-  box.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { go(i + (dx < 0 ? 1 : -1)); start(); } x0 = null; });
-  document.addEventListener('visibilitychange', start);
-  still.addEventListener('change', start);
-  start();
-})();
+swap({ v: 'home' }); restore(); renderMenu();
 </script>
 </body>
 </html>

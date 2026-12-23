@@ -41,6 +41,9 @@ function doPost(e) {
       if (b.action === 'delete') return json(deleteRow(String(b.date), String(b.id)));
       return json(updateRow(String(b.date), String(b.id), b.fields || {}));
     }
+    // the website sends one id per booking: if the same id comes again (weak signal, tapped twice), it is already saved
+    const seen = CacheService.getScriptCache(), idKey = b.id ? 'book:' + String(b.id).slice(0, 60) : '';
+    if (idKey && seen.get(idKey)) return json({ ok: true, repeat: true });
     const start = Number(b.start);
     const guests = Math.max(1, Math.min(4, Number(b.guests) || 1));
     // time blocks for one person: [{ res, off, min }] (older website versions send just min + res)
@@ -56,7 +59,7 @@ function doPost(e) {
 
     // capacity check: every 10 minutes, for every guest
     const u = usage(readDay(b.date));
-    for (const sg of segs) for (let t = start + sg.off; t < start + sg.off + sg.min; t += 10) {
+    for (const sg of segs) for (let t = floor10(start + sg.off); t < start + sg.off + sg.min; t += 10) {
       const k = u[t] || { bed: 0, seat: 0, staff: 0 };
       if (!(staff && b.force) && (k[sg.res] + guests > CAPACITY[sg.res] || k.staff + guests > CAPACITY.staff)) return json({ ok: false, error: 'full' });
     }
@@ -69,6 +72,7 @@ function doPost(e) {
       const who = g === 1 ? name : name + ' (guest ' + g + ')';
       sh.appendRow([hm(start), who, service, staff && b.walkin ? 'Arrived' : 'Booked', '', '', phone ? "'" + phone : '', lenText(min), Number(b.price || 0), note, now, start, min, code, Utilities.getUuid().slice(0, 8)]);
     }
+    if (idKey) seen.put(idKey, '1', 21600); // remember for 6 hours
     const last = sh.getLastRow();
     if (last > 2) sh.getRange(2, 1, last - 1, HEADERS.length).sort({ column: C.start, ascending: true });
 
@@ -188,9 +192,10 @@ function STAFF_EARNINGS(rows) {
   return [['Staff', 'Customers', 'Earned']].concat(out);
 }
 
+const floor10 = n => Math.floor(n / 10) * 10; // a 3:05 start also uses the 3:00 block
 function usage(list) {
   const u = {};
-  list.forEach(x => x.segs.forEach(sg => { for (let t = x.start + sg.off; t < x.start + sg.off + sg.min; t += 10) { const k = u[t] || (u[t] = { bed: 0, seat: 0, staff: 0 }); k[sg.res]++; k.staff++; } }));
+  list.forEach(x => x.segs.forEach(sg => { for (let t = floor10(x.start + sg.off); t < x.start + sg.off + sg.min; t += 10) { const k = u[t] || (u[t] = { bed: 0, seat: 0, staff: 0 }); k[sg.res]++; k.staff++; } }));
   return u;
 }
 
