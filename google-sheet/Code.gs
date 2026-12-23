@@ -34,10 +34,11 @@ function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents);
     const staff = pinOk(b.pin);
-    if (b.action === 'list' || b.action === 'update' || b.action === 'config') {
+    if (b.action === 'list' || b.action === 'update' || b.action === 'config' || b.action === 'delete') {
       if (!staff) return json({ ok: false, error: 'pin' });
       if (b.action === 'config') return json({ ok: true, staff: STAFF_NAMES, payments: PAYMENT_TYPES });
       if (b.action === 'list') return json({ ok: true, rows: listDay(String(b.date)) });
+      if (b.action === 'delete') return json(deleteRow(String(b.date), String(b.id)));
       return json(updateRow(String(b.date), String(b.id), b.fields || {}));
     }
     const start = Number(b.start);
@@ -112,13 +113,18 @@ function updateRow(date, id, f) {
   const ids = sh.getRange(2, 15, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0]));
   const i = ids.indexOf(id); if (i < 0) return { ok: false, error: 'not found' };
   const row = i + 2;
-  if ('status' in f && ['Booked', 'Arrived', 'Done', 'No-show', 'Cancelled'].indexOf(f.status) > -1) sh.getRange(row, C.status).setValue(f.status);
+  if ('status' in f && ['Booked', 'Arrived', 'Done', 'No-show', 'Cancelled'].indexOf(f.status) > -1) {
+    sh.getRange(row, C.status).setValue(f.status);
+    if (f.status === 'Cancelled' || f.status === 'No-show') { sh.getRange(row, C.pay).setValue(''); delete f.payment; } // no payment is recorded for these
+  }
+  const curStatus = String(sh.getRange(row, C.status).getValue());
+  if (f.payment && (curStatus === 'Cancelled' || curStatus === 'No-show')) return { ok: false, error: 'cancelled' };
   if ('start' in f) {   // staff moved the start time
     const st = Math.round(Number(f.start));
     if (!(st >= 0 && st < 24 * 60) || st % 5) return { ok: false, error: 'bad time' };
     sh.getRange(row, 1).setValue(hm(st)); sh.getRange(row, C.start).setValue(st);
   }
-  if ('staff' in f) sh.getRange(row, C.staff).setValue(clean(f.staff, 40));
+  if ('staff' in f) sh.getRange(row, C.staff).setValue(clean(f.staff, 120)); // one or more names, "Ana, Mae"
   if ('payment' in f && (f.payment === '' || PAYMENT_TYPES.indexOf(f.payment) > -1)) sh.getRange(row, C.pay).setValue(f.payment);
   if ('price' in f && Number(f.price) >= 0) sh.getRange(row, C.price).setValue(Number(f.price));
   if (Array.isArray(f.items) && f.items.length && f.items.length <= 12) {   // order edited at the desk (cart): replace the whole order
@@ -151,6 +157,37 @@ function updateRow(date, id, f) {
   return { ok: true };
 }
 
+/** Staff page "Delete": removes a booking row completely (for duplicates). */
+function deleteRow(date, id) {
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const sh = SpreadsheetApp.getActive().getSheetByName(tabName(date));
+    if (!sh || sh.getLastRow() < 2) return { ok: false, error: 'not found' };
+    const ids = sh.getRange(2, 15, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0]));
+    const i = ids.indexOf(id); if (i < 0) return { ok: false, error: 'not found' };
+    sh.deleteRow(i + 2);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+
+/**
+ * Used by the Overview tab: earnings per staff for one day.
+ * A booking can have more than one staff ("Ana, Mae"): each gets an equal share of its price.
+ * @customfunction
+ */
+function STAFF_EARNINGS(rows) {
+  const t = {};
+  (rows || []).forEach(r => {
+    if (!r[1] || !r[5] || r[3] === 'Cancelled' || r[3] === 'No-show') return; // only paid, real visits
+    const names = String(r[4]).split(',').map(x => x.trim()).filter(Boolean); if (!names.length) return;
+    const share = (Number(r[8]) || 0) / names.length;
+    names.forEach(n => { const k = t[n] || (t[n] = [n, 0, 0]); k[1]++; k[2] += share; });
+  });
+  const out = Object.keys(t).map(k => [t[k][0], t[k][1], Math.round(t[k][2])]).sort((a, b) => b[2] - a[2]);
+  if (!out.length) return 'No paid bookings with a staff name yet';
+  return [['Staff', 'Customers', 'Earned']].concat(out);
+}
+
 function usage(list) {
   const u = {};
   list.forEach(x => x.segs.forEach(sg => { for (let t = x.start + sg.off; t < x.start + sg.off + sg.min; t += 10) { const k = u[t] || (u[t] = { bed: 0, seat: 0, staff: 0 }); k[sg.res]++; k.staff++; } }));
@@ -162,7 +199,7 @@ function readDay(date) {
   const sh = SpreadsheetApp.getActive().getSheetByName(tabName(date));
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, HEADERS.length).getValues()
-    .filter(r => String(r[3]).toLowerCase().indexOf('cancel') === -1 && r[11] !== '')
+    .filter(r => String(r[3]).toLowerCase().indexOf('cancel') === -1 && String(r[3]) !== 'No-show' && r[11] !== '') // cancelled and no-show free their slot
     .map(r => {
       const code = String(r[13]), start = Number(r[11]);
       const segs = code.indexOf(':') > -1 ? code.split('|').map(p => { const q = p.split(':'); return { res: q[0], off: Number(q[1]), min: Number(q[2]) }; })
@@ -244,7 +281,7 @@ function makeOverviewTab() {
   const col = c => 'INDIRECT(' + T + '&"' + c + '2:' + c + '")';
   const KEY = 'TEXT($B$2,"yyyy-mm-dd")&" "&CHOOSE(WEEKDAY($B$2),"Sun","Mon","Tue","Wed","Thu","Fri","Sat")';
   const old = n => 'IFERROR(VLOOKUP(' + KEY + ',\'Daily totals\'!A:I,' + n + ',FALSE),0)'; // archived days
-  const sumPay = (t, n) => '=IFERROR(SUMIFS(' + col('I') + ',' + col('F') + ',"' + t + '")+0*ROWS(' + col('A') + '),' + old(n) + ')';
+  const sumPay = (t, n) => '=IFERROR(SUMIFS(' + col('I') + ',' + col('F') + ',"' + t + '",' + col('D') + ',"<>Cancelled",' + col('D') + ',"<>No-show")+0*ROWS(' + col('A') + '),' + old(n) + ')';
   sh.getRange('A1').setValue('Overview').setFontSize(18).setFontWeight('bold');
   sh.getRange('A2:B2').setValues([['Day', '']]);
   sh.getRange('B2').setFormula('=TODAY()').setNumberFormat('ddd, mmm d, yyyy').setBackground('#FFF4D6');
@@ -254,13 +291,13 @@ function makeOverviewTab() {
   sh.getRange('B5').setFormula(sumPay('Cash', 3));
   sh.getRange('B6').setFormula(sumPay('GCash', 4));
   sh.getRange('B7').setFormula(sumPay('BDO', 5));
-  sh.getRange('B8').setFormula('=IFERROR(COUNTIF(' + col('F') + ',"?*"),' + old(6) + ')');
+  sh.getRange('B8').setFormula('=IFERROR(COUNTIFS(' + col('F') + ',"?*",' + col('D') + ',"<>Cancelled",' + col('D') + ',"<>No-show"),' + old(6) + ')');
   sh.getRange('B9').setFormula('=IFERROR(COUNTIFS(' + col('B') + ',"?*",' + col('F') + ',"",' + col('D') + ',"<>Cancelled",' + col('D') + ',"<>No-show"),' + old(9) + ')');
   sh.getRange('B10').setFormula('=IFERROR(COUNTIF(' + col('D') + ',"Cancelled")+COUNTIF(' + col('D') + ',"No-show"),' + old(7) + '+' + old(8) + ')');
   sh.getRange('B4:B7').setNumberFormat('₱#,##0');
   sh.getRange('A4:B4').setFontWeight('bold').setFontSize(16);
   sh.getRange('A12').setValue('By staff').setFontSize(15).setFontWeight('bold');
-  sh.getRange('A13').setFormula('=IFERROR(QUERY(INDIRECT(' + T + '&"A1:I"),"select E, count(B), sum(I) where F <> \'\' and E <> \'\' group by E label E \'Staff\', count(B) \'Customers\', sum(I) \'Earned\'",1),IF(ISERROR(ROWS(' + col('A') + ')),"Archived day: see its Log tab","No paid bookings with a staff name yet"))');
+  sh.getRange('A13').setFormula('=IFERROR(STAFF_EARNINGS(INDIRECT(' + T + '&"A2:I")),IF(ISERROR(ROWS(' + col('A') + ')),"Archived day: see its Log tab","No paid bookings with a staff name yet"))');
   sh.getRange('C14:C40').setNumberFormat('₱#,##0');
   sh.getRange('A:C').setFontSize(13).setVerticalAlignment('middle');
   sh.setColumnWidth(1, 160); sh.setColumnWidth(2, 140); sh.setColumnWidth(3, 120);
@@ -291,7 +328,7 @@ function archiveOldDays() {
         log.getRange(log.getLastRow() + 1, 1, rows.length, 12).setValues(rows.map(r => [date + ' ' + day].concat(r)));
       }
       // 2. daily totals
-      const paid = rows.filter(r => r[5] !== ''), sum = t => paid.filter(r => r[5] === t).reduce((a, r) => a + (Number(r[8]) || 0), 0);
+      const paid = rows.filter(r => r[5] !== '' && r[3] !== 'Cancelled' && r[3] !== 'No-show'), sum = t => paid.filter(r => r[5] === t).reduce((a, r) => a + (Number(r[8]) || 0), 0);
       const cash = sum('Cash'), gcash = sum('GCash'), bdo = sum('BDO');
       const totals = totalsTab();
       totals.appendRow([date + ' ' + day, cash + gcash + bdo, cash, gcash, bdo, paid.length,

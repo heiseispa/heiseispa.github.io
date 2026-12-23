@@ -54,6 +54,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0}
 /* services */
 .page-head{padding:26px 0 6px}
 .page-head h1{font-size:32px}
+.soft{background:var(--soft);border-radius:6px;padding:12px 14px;font-size:14px;line-height:1.55;margin:0 0 18px;text-align:left}
+.soft b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.grace{background:var(--soft);border-radius:6px;padding:12px 14px;font-size:14px;line-height:1.55;margin:14px 0 0}
 .note{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;font-size:14px;line-height:1.6;margin:12px 0 0}
 .group{padding-top:26px}
 .group h2{font-family:var(--sans);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
@@ -114,6 +117,7 @@ footer{padding:40px 0 10px;font-size:13px;color:var(--muted);text-align:center}
 <main>
 <!-- HOME -->
 <section id="v-home" class="view on"><div class="wrap">
+  <p class="soft" role="note"><b>Soft opening</b>We have just opened our doors and are still fine-tuning our service. Thank you for your patience and kind feedback while we settle in.</p>
   <div class="hero">
     <span class="kanji" aria-hidden="true">平静</span>
     <span class="eyebrow">Heisei Japanese Spa</span>
@@ -171,6 +175,7 @@ footer{padding:40px 0 10px;font-size:13px;color:var(--muted);text-align:center}
     <h1 style="font-size:32px;margin-top:8px">Thank you! You're booked.</h1>
     <p id="done-sum" style="margin:0;font-size:17px"></p>
     <p class="muted" style="margin:0">Please arrive 5 minutes early. If you need to change or cancel, call or text <a href="tel:09662838949">0966 283 8949</a>.</p>
+    <p class="grace">We hold each booking for <b>15 minutes</b>. If you asked for a specific therapist or service and arrive later than that, we may give them to a walk-in guest. Running late? Please call <a href="tel:09662838949">0966 283 8949</a> and we'll do our best to keep your spot.</p>
     <button class="btn ghost" data-go="home" style="margin-top:12px">Back to home</button>
   </div>
 </div></section>
@@ -307,7 +312,8 @@ function renderStep() {
       <div class="summary"><strong>${esc(chosenName())}</strong><span class="muted">${guestText()}${len(chosenMin())} · ${peso(chosenPrice())}${B.guests > 1 ? ' total' : ''}</span><span>${dateLabel(B.date)} at ${hm(B.time)}</span></div>
       <label class="f">Your name<input id="f-name" type="text" autocomplete="name" value="${esc(B.name)}" required></label>
       <label class="f">Mobile number<input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XX XXX XXXX" value="${esc(B.phone)}" required></label>
-      <label class="f">Anything we should know? (optional)<textarea id="f-note" rows="2">${esc(B.note)}</textarea></label></div>`;
+      <label class="f">Anything we should know? (optional)<textarea id="f-note" rows="2">${esc(B.note)}</textarea></label>
+      <p class="grace">We hold each booking for <b>15 minutes</b>. If you asked for a specific therapist or service and arrive later than that, we may give them to a walk-in guest. Running late? Please call <a href="tel:09662838949">0966 283 8949</a> and we'll do our best to keep your spot.</p></div>`;
     ['name','phone','note'].forEach(k => $('#f-' + k).oninput = e => { B[k] = e.target.value; });
     $('#next').disabled = false;
   }
