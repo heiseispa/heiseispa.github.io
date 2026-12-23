@@ -12,15 +12,6 @@ function hoursText(date) { const h = (LAST_CALL[date] != null ? LAST_CALL[date] 
 const DAYS_AHEAD = 14;                    // how many days customers can book ahead
 const CAPACITY = { bed: 6, seat: 6, staff: 9 }; // massage beds, foot spa seats, staff on duty
 
-// Home page slideshow. To add a photo: put it in the photos folder and add a line here.
-const PHOTOS = [
-  { src: 'photos/sign.jpg', alt: 'The Heisei Japanese Spa sign on the reception wall', pos: 'right center' },
-  { src: 'photos/quote-wall.jpg', alt: 'The foot spa room wall: Remain calm and peaceful in the world full of chaos.', pos: 'center' },
-  { src: 'photos/lounge.jpg', alt: 'The calm waiting lounge with wooden chairs and shoji doors', pos: 'center 60%' },
-  { src: 'photos/storefront.jpg', alt: 'The Heisei Japanese Spa storefront sign at dusk', pos: 'center 55%' }
-];
-const SLIDE_SECONDS = 4.5;
-
 // res: 'bed' = massage bed, 'seat' = foot spa / nail seat. min = minutes.
 // Each package has a fixed length and price (no 1 hr / longer choice).
 const GROUPS = [
