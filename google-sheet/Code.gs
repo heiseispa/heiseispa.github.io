@@ -12,8 +12,13 @@ const CAPACITY = { bed: 6, seat: 6, staff: 9 };
 // Staff names for the Staff dropdown, e.g. ['Ana', 'Joy', 'Mae']. Leave empty to type names freely.
 const STAFF_NAMES = [];
 const PAYMENT_TYPES = ['Cash', 'GCash', 'BDO'];
-const STAFF_PIN = '';  // PIN for the staff page (heiseispa.github.io/desk.html), e.g. '4821'. Empty = staff page is off.
+const STAFF_PIN = '';  // PIN for the staff page (heiseispa.github.io/desk.html): 8 or more digits, not a date or phone number. Empty = staff page is off.
 const KEEP_DAYS = 3;   // day tabs older than this many days are moved into the logbook every night
+const MAX_PER_PHONE = 3;   // online bookings one mobile number can make in a day
+const MAX_ONLINE = 40;     // online bookings the website accepts in a day, from everyone together
+const SITE = 'heiseispa.github.io'; // services, prices and last call are read from config.js on this website
+// Turnstile (robot check): do NOT type the keys here. Put them in Project Settings > Script properties as
+// TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY. The check is off until both are there.
 // =====================================
 
 // Phone-first order: the first 4 columns fit on a phone screen.
@@ -23,82 +28,236 @@ const C = { status: 4, staff: 5, pay: 6, price: 9, start: 12 }; // column number
 function doGet(e) {
   try {
     const date = String(e.parameter.date || '');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ ok: false, error: 'bad date' });
-    return json({ ok: true, bookings: readDay(date) });
-  } catch (err) { return json({ ok: false, error: String(err) }); }
+    if (!realDate(date)) return json({ ok: false, error: 'bad date' });
+    const t = turnstile();
+    return json({ ok: true, bookings: readDay(date), sitekey: t ? t.site : '' }); // the site key is public by design
+  } catch (err) { return failed(err); }
 }
 
 function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
   try {
     const b = JSON.parse(e.postData.contents);
-    const staff = pinOk(b.pin);
-    if (b.action === 'list' || b.action === 'update' || b.action === 'config' || b.action === 'delete') {
-      if (!staff) return json({ ok: false, error: 'pin' });
-      if (b.action === 'config') return json({ ok: true, staff: STAFF_NAMES, payments: PAYMENT_TYPES });
-      if (b.action === 'list') return json({ ok: true, rows: listDay(String(b.date)) });
-      if (b.action === 'delete') return json(deleteRow(String(b.date), String(b.id)));
-      return json(updateRow(String(b.date), String(b.id), b.fields || {}));
-    }
+    if (b.pin || b.key || b.walkin || ['list', 'update', 'config', 'delete'].indexOf(b.action) > -1) return json(withLock(() => staffRequest(b)));
     // the website sends one id per booking: if the same id comes again (weak signal, tapped twice), it is already saved
-    const seen = CacheService.getScriptCache(), idKey = b.id ? 'book:' + String(b.id).slice(0, 60) : '';
-    if (idKey && seen.get(idKey)) return json({ ok: true, repeat: true });
-    const start = Number(b.start);
-    const guests = Math.max(1, Math.min(4, Number(b.guests) || 1));
-    // time blocks for one person: [{ res, off, min }] (older website versions send just min + res)
-    const segs = Array.isArray(b.segs) && b.segs.length ? b.segs.slice(0, 3).map(x => ({ res: String(x.res), off: Number(x.off), min: Number(x.min) }))
-                                                         : [{ res: String(b.res), off: 0, min: Number(b.min) }];
-    const min = segs.reduce((t, x) => Math.max(t, x.off + x.min), 0);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date)) return json({ ok: false, error: 'bad date' });
-    if (segs.some(x => !(x.res === 'bed' || x.res === 'seat') || !(x.off >= 0) || !(x.min >= 10))) return json({ ok: false, error: 'bad service' });
-    if (!(min >= 30 && min <= 360) || start < OPEN_HOUR * 60 || start + min > CLOSE_HOUR * 60) return json({ ok: false, error: 'bad time' });
-    const name = clean(b.name, 60), phone = String(b.phone || '').replace(/[^0-9+]/g, '').slice(0, 20);
-    if (!staff && (name.length < 2 || !/^(09\d{9}|\+639\d{9})$/.test(phone))) return json({ ok: false, error: 'bad contact' });
-    if (staff && name.length < 1) return json({ ok: false, error: 'bad contact' });
-
-    // capacity check: every 10 minutes, for every guest
-    const u = usage(readDay(b.date));
-    for (const sg of segs) for (let t = floor10(start + sg.off); t < start + sg.off + sg.min; t += 10) {
-      const k = u[t] || { bed: 0, seat: 0, staff: 0 };
-      if (!(staff && b.force) && (k[sg.res] + guests > CAPACITY[sg.res] || k.staff + guests > CAPACITY.staff)) return json({ ok: false, error: 'full' });
-    }
-
-    const sh = dayTab(b.date);
-    const now = Utilities.formatDate(new Date(), TIMEZONE, 'MMM d, h:mm a');
-    const code = segs.map(x => x.res + ':' + x.off + ':' + x.min).join('|');
-    const service = clean(b.service, 200), note = clean(b.note, 300);
-    for (let g = 1; g <= guests; g++) {   // one row per person, so each gets their own staff and payment
-      const who = g === 1 ? name : name + ' (guest ' + g + ')';
-      sh.appendRow([hm(start), who, service, staff && b.walkin ? 'Arrived' : 'Booked', '', '', phone ? "'" + phone : '', lenText(min), Number(b.price || 0), note, now, start, min, code, Utilities.getUuid().slice(0, 8)]);
-    }
-    if (idKey) seen.put(idKey, '1', 21600); // remember for 6 hours
-    const last = sh.getLastRow();
-    if (last > 2) sh.getRange(2, 1, last - 1, HEADERS.length).sort({ column: C.start, ascending: true });
-
-    if (OWNER_EMAIL && !(staff && b.walkin)) {
-      MailApp.sendEmail(OWNER_EMAIL, 'New booking: ' + b.date + ' ' + hm(start) + ' – ' + name + (guests > 1 ? ' +' + (guests - 1) : ''),
-        (guests > 1 ? guests + ' people · ' : '') + service + ' (' + lenText(min) + ')\n' + b.date + ' at ' + hm(start) + '\n' + name + ' · ' + phone + (note ? '\nNote: ' + note : '') +
-        '\n\nOpen the sheet: ' + SpreadsheetApp.getActive().getUrl());
-    }
-    return json({ ok: true });
-  } catch (err) {
-    return json({ ok: false, error: String(err) });
-  } finally { lock.releaseLock(); }
+    if (alreadySaved(b)) return json({ ok: true, repeat: true });
+    const bad = checkGuestBooking(b) || checkHuman(b); // before taking the lock, so junk requests don't hold up real ones
+    if (bad) return json(bad);
+    return json(withLock(() => {
+      if (alreadySaved(b)) return { ok: true, repeat: true };
+      const over = overLimit(b);
+      if (over) return over;
+      const res = saveBooking(b, false);
+      if (res.ok) countBooking(b);
+      return res;
+    }));
+  } catch (err) { return failed(err); }
 }
 
+function withLock(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+function failed(err) { console.error(err && err.stack || err); return json({ ok: false, error: 'server' }); } // details stay in the script's own log
+
+const idKey = b => b.id ? 'book:' + String(b.id).slice(0, 60) : '';
+function alreadySaved(b) { return !!idKey(b) && !!CacheService.getScriptCache().get(idKey(b)); }
+
+/** Saves a checked booking, one row per person. Staff can add walk-ins at full times with force. */
+function saveBooking(b, staff) {
+  const start = Number(b.start), guests = Math.max(1, Math.min(4, Math.floor(Number(b.guests)) || 1));
+  // time blocks for one person: [{ res, off, min }] (older website versions send just min + res)
+  const segs = Array.isArray(b.segs) && b.segs.length ? b.segs.slice(0, 3).map(x => ({ res: String(x.res), off: Number(x.off), min: Number(x.min) }))
+                                                       : [{ res: String(b.res), off: 0, min: Number(b.min) }];
+  const min = segs.reduce((t, x) => Math.max(t, x.off + x.min), 0);
+  if (!realDate(b.date) || Math.abs(daysFromToday(b.date)) > 366) return { ok: false, error: 'bad date' };
+  if (segs.some(x => !(x.res === 'bed' || x.res === 'seat') || !(x.off >= 0) || !(x.min >= 10))) return { ok: false, error: 'bad service' };
+  if (!(min >= 30 && min <= 360) || !(start >= OPEN_HOUR * 60) || start + min > CLOSE_HOUR * 60) return { ok: false, error: 'bad time' };
+  const name = clean(b.name, 60), phone = phoneOf(b);
+  if (!name) return { ok: false, error: 'bad contact' };
+
+  // capacity check: every 10 minutes, for every guest
+  const u = usage(readDay(b.date));
+  for (const sg of segs) for (let t = floor10(start + sg.off); t < start + sg.off + sg.min; t += 10) {
+    const k = u[t] || { bed: 0, seat: 0, staff: 0 };
+    if (!(staff && b.force) && (k[sg.res] + guests > CAPACITY[sg.res] || k.staff + guests > CAPACITY.staff)) return { ok: false, error: 'full' };
+  }
+
+  const sh = dayTab(b.date);
+  const now = Utilities.formatDate(new Date(), TIMEZONE, 'MMM d, h:mm a');
+  const code = segs.map(x => x.res + ':' + x.off + ':' + x.min).join('|');
+  const service = clean(b.service, 200), note = clean(b.note, 300);
+  for (let g = 1; g <= guests; g++) {   // one row per person, so each gets their own staff and payment
+    const who = g === 1 ? name : name + ' (guest ' + g + ')';
+    sh.appendRow([hm(start), who, service, staff && b.walkin ? 'Arrived' : 'Booked', '', '', phone ? "'" + phone : '', lenText(min), Math.max(0, Number(b.price) || 0), note, now, start, min, code, Utilities.getUuid().slice(0, 8)]);
+  }
+  if (idKey(b)) CacheService.getScriptCache().put(idKey(b), '1', 21600); // remember for 6 hours
+  const last = sh.getLastRow();
+  if (last > 2) sh.getRange(2, 1, last - 1, HEADERS.length).sort({ column: C.start, ascending: true });
+
+  if (!(staff && b.walkin)) tellOwner('New booking: ' + b.date + ' ' + hm(start) + ' – ' + name + (guests > 1 ? ' +' + (guests - 1) : ''),
+    (guests > 1 ? guests + ' people · ' : '') + service + ' (' + lenText(min) + ')\n' + b.date + ' at ' + hm(start) + '\n' + name + ' · ' + phone + (note ? '\nNote: ' + note : '') +
+    '\n\nOpen the sheet: ' + SpreadsheetApp.getActive().getUrl());
+  return { ok: true };
+}
+
+/** Emails the owner. A mail problem (daily limit reached, for example) must not make a saved booking look failed. */
+function tellOwner(subject, body) {
+  if (!OWNER_EMAIL) return;
+  try { MailApp.sendEmail(OWNER_EMAIL, subject, body); } catch (err) { console.error('Email not sent: ' + err); }
+}
+function tellOwnerOnceADay(what, subject, body) {
+  const p = PropertiesService.getScriptProperties(), day = today();
+  if (p.getProperty('told_' + what) === day) return;
+  p.setProperty('told_' + what, day);
+  tellOwner(subject, body);
+}
+
+/* ================= Checks for online bookings ================= */
+/** Never trust the browser: dates, times, services, lengths and prices are checked against the website's own menu. */
+function checkGuestBooking(b) {
+  const phone = phoneOf(b), start = Number(b.start);
+  if (clean(b.name, 60).length < 2 || !/^(09\d{9}|\+639\d{9})$/.test(phone)) return { ok: false, error: 'bad contact' };
+  let m = siteMenu(false);
+  const ahead = realDate(b.date) ? daysFromToday(b.date) : -1;
+  if (ahead < 0 || ahead > (m ? m.days : 14)) return { ok: false, error: 'bad date' };
+  if (start !== Math.floor(start) || start % 10 || !(start >= OPEN_HOUR * 60)) return { ok: false, error: 'bad time' };
+  if (ahead === 0 && start < minutesNow() - 20) return { ok: false, error: 'bad time' };
+  if (!m) return null; // the menu has never been read (website unreachable): fall back to the basic checks in saveBooking
+
+  const names = String(b.service || '').split(' + '), find = menu => names.map(n => menu.items[n]);
+  const lastCall = menu => (menu.special[b.date] != null ? menu.special[b.date] : menu.last) * 60;
+  const total = list => list.reduce((t, x) => t + x[1], 0);
+  let items = find(m);
+  if (items.some(x => !x) || total(items) !== Number(b.price) || start > lastCall(m)) { m = siteMenu(true) || m; items = find(m); } // the website may have just changed
+  if (items.some(x => !x) || names.some((n, i) => names.indexOf(n) !== i)) return { ok: false, error: 'bad service' };
+  if (start > lastCall(m)) return { ok: false, error: 'bad time' };
+  // massages and extras use a bed first, then foot spa / nails use a seat (same as the website)
+  const bed = items.filter(x => x[2] === 'bed').reduce((t, x) => t + x[0], 0), seat = items.filter(x => x[2] === 'seat').reduce((t, x) => t + x[0], 0);
+  b.segs = [].concat(bed ? [{ res: 'bed', off: 0, min: bed }] : [], seat ? [{ res: 'seat', off: bed, min: seat }] : []);
+  b.price = total(items);
+  return null;
+}
+
+/**
+ * Services, prices and last call from config.js on the website, so they are only ever edited in one place.
+ * The text is read piece by piece and never run as code. Kept for 10 minutes, and the last good copy is used if the website can't be reached.
+ */
+function siteMenu(fresh) {
+  const cache = CacheService.getScriptCache(), props = PropertiesService.getScriptProperties();
+  const hit = cache.get('menu');
+  if (hit && !(fresh && !cache.get('menufresh'))) return JSON.parse(hit);
+  let m = null;
+  try {
+    const res = UrlFetchApp.fetch('https://' + SITE + '/config.js?t=' + Date.now(), { muteHttpExceptions: true });
+    if (res.getResponseCode() === 200) m = parseMenu(res.getContentText());
+  } catch (err) { console.error('Could not read the website menu: ' + err); }
+  if (m) props.setProperty('menu', JSON.stringify(m)); else m = JSON.parse(props.getProperty('menu') || 'null');
+  if (m) { cache.put('menu', JSON.stringify(m), 600); cache.put('menufresh', '1', 60); }
+  return m;
+}
+function parseMenu(text) {
+  const items = {}, special = {}, re = /\{\s*id:\s*'[^']*',\s*name:\s*'([^']+)'.*?\bmin:\s*(\d+),\s*price:\s*(\d+),\s*res:\s*'(bed|seat)'/g;
+  let x;
+  while ((x = re.exec(text))) items[x[1]] = [Number(x[2]), Number(x[3]), x[4]];
+  const num = k => { const f = text.match(new RegExp('^const ' + k + '\\s*=\\s*(\\d+)', 'm')); return f ? Number(f[1]) : null; };
+  const line = (text.match(/^const LAST_CALL\s*=\s*\{(.*?)\}/m) || ['', ''])[1], day = /'(\d{4}-\d{2}-\d{2})'\s*:\s*(\d+)/g;
+  while ((x = day.exec(line))) special[x[1]] = Number(x[2]);
+  const last = num('LAST_CALL_HOUR'), days = num('DAYS_AHEAD');
+  return Object.keys(items).length && last && days ? { items, special, last, days } : null;
+}
+
+/** The two Turnstile keys, or null while the check is off (it needs both). */
+function turnstile() {
+  const p = PropertiesService.getScriptProperties(), site = (p.getProperty('TURNSTILE_SITE_KEY') || '').trim(), secret = (p.getProperty('TURNSTILE_SECRET_KEY') || '').trim();
+  return site && secret ? { site, secret } : null;
+}
+function askTurnstile(secret, token) {
+  const res = UrlFetchApp.fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'post', payload: { secret: secret, response: token }, muteHttpExceptions: true });
+  return JSON.parse(res.getContentText());
+}
+function checkHuman(b) {
+  const t = turnstile();
+  if (!t) return null;
+  const no = { ok: false, error: 'human', sitekey: t.site }, token = String(b.token || '');
+  if (!token || token.length > 2048) return no;
+  let r;
+  try { r = askTurnstile(t.secret, token); }
+  catch (err) {
+    console.error('Turnstile: ' + err);
+    if (!/permission|authori[sz]/i.test(String(err))) return no;
+    r = { 'error-codes': ['not-allowed'] };
+  }
+  const codes = r['error-codes'] || [];
+  if (codes.indexOf('invalid-input-secret') > -1 || codes.indexOf('not-allowed') > -1) { // our own setup is wrong: don't turn real guests away
+    tellOwnerOnceADay('turnstile', 'Heisei website: the robot check is not working', 'Bookings are still being saved, but Turnstile is not checking them. In Apps Script, run checkSetup to see what to fix.');
+    return null;
+  }
+  return r.success === true && r.hostname === SITE && r.action === 'book' ? null : no;
+}
+
+/** Daily limits, kept in one small script property that starts again every day. */
+function dayCounts() {
+  const c = JSON.parse(PropertiesService.getScriptProperties().getProperty('counts') || '{}');
+  return c.day === today() ? c : { day: today(), all: 0, phones: {} };
+}
+const phoneOf = b => String(b.phone || '').replace(/[^0-9+]/g, '').slice(0, 20);
+const phoneId = b => phoneOf(b).slice(-10); // 0917… and +63917… are the same phone
+function overLimit(b) {
+  const c = dayCounts();
+  if ((c.phones[phoneId(b)] || 0) >= MAX_PER_PHONE) return { ok: false, error: 'limit' };
+  if (c.all < MAX_ONLINE) return null;
+  tellOwnerOnceADay('limit', 'Heisei website: online bookings paused for today', 'The website reached ' + MAX_ONLINE + ' online bookings today, so new ones are asked to call. If they are real, raise MAX_ONLINE in the script. If they look fake, mark them Cancelled.');
+  return { ok: false, error: 'limit' };
+}
+function countBooking(b) {
+  const c = dayCounts();
+  c.all++; c.phones[phoneId(b)] = (c.phones[phoneId(b)] || 0) + 1;
+  PropertiesService.getScriptProperties().setProperty('counts', JSON.stringify(c));
+}
+
+const today = () => Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');
+const minutesNow = () => { const t = Utilities.formatDate(new Date(), TIMEZONE, 'H:mm').split(':'); return Number(t[0]) * 60 + Number(t[1]); };
+const dayNumber = d => { const p = d.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]) / 86400000; };
+const daysFromToday = d => dayNumber(d) - dayNumber(today());
+function realDate(d) { return typeof d === 'string' && /^20\d{2}-\d{2}-\d{2}$/.test(d) && new Date(dayNumber(d) * 86400000).toISOString().slice(0, 10) === d; }
+
 /* ================= Staff page (desk.html) ================= */
+function staffRequest(b) {
+  const phone = keyOk(b.key) || (pinOk(b.pin) && 'new');
+  if (!phone) return { ok: false, error: 'pin' };
+  if (b.action === 'config') return { ok: true, staff: STAFF_NAMES, payments: PAYMENT_TYPES, key: phone === 'new' ? newKey() : undefined };
+  if (b.action === 'list') return { ok: true, rows: listDay(String(b.date)) };
+  if (b.action === 'delete') return deleteRow(String(b.date), String(b.id), phone);
+  if (b.action === 'update') return updateRow(String(b.date), String(b.id), b.fields || {});
+  if (alreadySaved(b)) return { ok: true, repeat: true };
+  return saveBooking(b, true);
+}
+
 function pinOk(pin) {
   if (!STAFF_PIN || !pin) return false;
   const cache = CacheService.getScriptCache(), fails = Number(cache.get('pinfails') || 0);
-  if (fails >= 10) return false;                       // too many wrong tries: locked for 10 minutes
+  if (fails >= 10) return false;                       // too many wrong tries: no new sign-ins for 30 minutes
   if (String(pin) === String(STAFF_PIN)) return true;
-  cache.put('pinfails', String(fails + 1), 600);
+  cache.put('pinfails', String(fails + 1), 1800);
   return false;
 }
 
+/** After the right PIN a phone gets its own key, so it stays signed in while someone else guesses PINs. Changing STAFF_PIN cancels every key. */
+function signKey(phone) {
+  const p = PropertiesService.getScriptProperties();
+  let secret = p.getProperty('KEY_SECRET');
+  if (!secret) { secret = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('KEY_SECRET', secret); }
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(phone + '|' + STAFF_PIN, secret));
+}
+function newKey() { const phone = Utilities.getUuid().slice(0, 8); return phone + '.' + signKey(phone); }
+function keyOk(key) { // the phone's id when the key is good
+  const k = String(key || '').split('.');
+  return STAFF_PIN && k.length === 2 && /^[0-9a-f]{8}$/.test(k[0]) && k[1] === signKey(k[0]) ? k[0] : '';
+}
+
 function listDay(date) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
+  if (!realDate(date)) return [];
   const sh = SpreadsheetApp.getActive().getSheetByName(tabName(date));
   if (!sh || sh.getLastRow() < 2) return [];
   const range = sh.getRange(2, 1, sh.getLastRow() - 1, HEADERS.length), vals = range.getValues();
@@ -112,6 +271,7 @@ function listDay(date) {
 }
 
 function updateRow(date, id, f) {
+  if (!realDate(date)) return { ok: false, error: 'not found' };
   const sh = SpreadsheetApp.getActive().getSheetByName(tabName(date));
   if (!sh || sh.getLastRow() < 2) return { ok: false, error: 'not found' };
   const ids = sh.getRange(2, 15, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0]));
@@ -161,17 +321,25 @@ function updateRow(date, id, f) {
   return { ok: true };
 }
 
-/** Staff page "Delete": removes a booking row completely (for duplicates). */
-function deleteRow(date, id) {
-  const lock = LockService.getScriptLock(); lock.waitLock(10000);
-  try {
-    const sh = SpreadsheetApp.getActive().getSheetByName(tabName(date));
-    if (!sh || sh.getLastRow() < 2) return { ok: false, error: 'not found' };
-    const ids = sh.getRange(2, 15, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0]));
-    const i = ids.indexOf(id); if (i < 0) return { ok: false, error: 'not found' };
-    sh.deleteRow(i + 2);
-    return { ok: true };
-  } finally { lock.releaseLock(); }
+/** Staff page "Delete": removes a booking row (for duplicates) and keeps a copy in the hidden "Deleted bookings" tab. */
+function deleteRow(date, id, phone) {
+  const sh = realDate(date) && SpreadsheetApp.getActive().getSheetByName(tabName(date));
+  if (!sh || sh.getLastRow() < 2) return { ok: false, error: 'not found' };
+  const ids = sh.getRange(2, 15, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0]));
+  const i = ids.indexOf(id); if (i < 0) return { ok: false, error: 'not found' };
+  const row = sh.getRange(i + 2, 1, 1, 11).getValues()[0];
+  deletedTab().appendRow([Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd HH:mm'), phone, date].concat(safeRow(row)));
+  sh.deleteRow(i + 2);
+  return { ok: true };
+}
+function deletedTab() {
+  const ss = SpreadsheetApp.getActive(), name = 'Deleted bookings';
+  let sh = ss.getSheetByName(name); if (sh) return sh;
+  sh = ss.insertSheet(name, ss.getSheets().length);
+  sh.getRange(1, 1, 1, 14).setValues([['Deleted at', 'Staff phone ID', 'Day'].concat(HEADERS.slice(0, 11))]).setFontWeight('bold').setBackground('#1C1A18').setFontColor('#FBFAF7');
+  sh.setFrozenRows(1);
+  sh.hideSheet();
+  return sh;
 }
 
 /**
@@ -330,7 +498,7 @@ function archiveOldDays() {
       // 1. monthly log
       if (rows.length) {
         const log = logTab('Log ' + date.slice(0, 7));
-        log.getRange(log.getLastRow() + 1, 1, rows.length, 12).setValues(rows.map(r => [date + ' ' + day].concat(r)));
+        log.getRange(log.getLastRow() + 1, 1, rows.length, 12).setValues(rows.map(r => [date + ' ' + day].concat(safeRow(r))));
       }
       // 2. daily totals
       const paid = rows.filter(r => r[5] !== '' && r[3] !== 'Cancelled' && r[3] !== 'No-show'), sum = t => paid.filter(r => r[5] === t).reduce((a, r) => a + (Number(r[8]) || 0), 0);
@@ -388,8 +556,24 @@ function installArchiveTrigger() {
 
 function hm(mins) { const h = Math.floor(mins / 60), m = mins % 60; return (h % 12 || 12) + ':' + ('0' + m).slice(-2) + ' ' + (h < 12 ? 'AM' : 'PM'); }
 function lenText(m) { if (m < 60) return m + ' mins'; if (m === 60) return '1 hr'; if (m % 30 === 0) return (m / 60) + ' hrs'; const h = Math.floor(m / 60); return h + (h > 1 ? ' hrs ' : ' hr ') + (m % 60) + ' mins'; }
-function clean(v, n) { return String(v || '').replace(/^[=+\-@]+/, '').trim().slice(0, n); }
+/** Text typed by people. Anything the Sheet could read as a formula loses its first signs, wherever the spaces are. */
+function clean(v, n) { return String(v || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060\ufeff]+/g, ' ').replace(/^[\s=+\-@'＝＋－＠]+/, '').trim().slice(0, n); }
+/** A booking row (Time … Booked at) copied to another tab: cleaned again, and the mobile number stays text. */
+function safeRow(r) { return r.map((v, i) => typeof v !== 'string' || v === '' ? v : i === 6 ? "'" + v.replace(/[^0-9+ ]/g, '') : clean(v, 500)); }
 function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /** Run this once from the editor to allow email and sheet access. */
-function setup() { SpreadsheetApp.getActive(); if (OWNER_EMAIL) MailApp.getRemainingDailyQuota(); fixAllTabs(); }
+function setup() { SpreadsheetApp.getActive(); if (OWNER_EMAIL) MailApp.getRemainingDailyQuota(); fixAllTabs(); checkSetup(); }
+
+/** Run this from the editor after pasting a new version or adding the Turnstile keys, BEFORE deploying. The result shows in the Execution log. */
+function checkSetup() {
+  const say = (good, text) => console.log((good ? 'OK: ' : 'TO DO: ') + text);
+  say(!!OWNER_EMAIL, OWNER_EMAIL ? 'booking emails are on' : 'OWNER_EMAIL is empty, so no booking emails are sent');
+  say(String(STAFF_PIN).length >= 8, !STAFF_PIN ? 'STAFF_PIN is empty, so the staff page is off' : String(STAFF_PIN).length >= 8 ? 'staff PIN is long enough' : 'use a STAFF_PIN of 8 or more digits');
+  const m = siteMenu(true);
+  say(!!m, m ? 'read ' + Object.keys(m.items).length + ' services and prices from the website' : 'could not read the menu from ' + SITE + ', so prices are not checked');
+  const p = PropertiesService.getScriptProperties(), site = p.getProperty('TURNSTILE_SITE_KEY'), secret = p.getProperty('TURNSTILE_SECRET_KEY');
+  if (!site || !secret) return say(false, 'robot check is off. Missing in Script properties: ' + [site ? '' : 'TURNSTILE_SITE_KEY', secret ? '' : 'TURNSTILE_SECRET_KEY'].filter(Boolean).join(' and '));
+  const codes = askTurnstile(secret.trim(), 'test')['error-codes'] || [];
+  say(codes.indexOf('invalid-input-secret') < 0, codes.indexOf('invalid-input-secret') < 0 ? 'robot check is on. Make one test booking on the website to confirm the Site key' : 'Cloudflare says TURNSTILE_SECRET_KEY is wrong. Copy it again');
+}

@@ -135,25 +135,27 @@ const ALL = GROUPS.flatMap(g => g.items);
 // Sheets may turn "12:30 PM" into a date, so build the time from the start minutes instead.
 function fmtTime(r) { const m = Number(r.start); if (!isFinite(m) || !m) return String(r.time).slice(0, 8); const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); }
 const STATUSES = ['Booked', 'Arrived', 'Done', 'No-show', 'Cancelled'];
-let PIN = localStorage.getItem('heisei_pin') || '';
+let PIN = localStorage.getItem('heisei_pin') || ''; // only until the script gives this phone its own key
+let KEY = localStorage.getItem('heisei_key') || '';
 let cfg = { staff: [], payments: ['Cash', 'GCash', 'BDO'] };
 let day = new Date(), rows = [], openId = null, view = 'active';
 const VIEWS = [['active', 'To do', r => r.status === 'Booked' || r.status === 'Arrived'], ['done', 'Done', r => r.status === 'Done'], ['closed', 'Cancelled', r => r.status === 'Cancelled' || r.status === 'No-show']];
 let recentStaff = JSON.parse(localStorage.getItem('heisei_recent_staff') || '[]');
 
 async function api(body) {
-  const r = await fetch(BOOKING_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ pin: PIN }, body)) });
+  const r = await fetch(BOOKING_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign(KEY ? { key: KEY } : { pin: PIN }, body)) });
   const txt = await r.text(); let j;
   try { j = JSON.parse(txt); } catch (e) { throw new Error('script'); } // got an error page instead of data
-  if (!j.ok && j.error === 'pin') { localStorage.removeItem('heisei_pin'); PIN = ''; showPin('Wrong PIN, or too many tries. Wait 10 minutes and try again.'); throw new Error('pin'); }
+  if (!j.ok && j.error === 'pin') { localStorage.removeItem('heisei_pin'); localStorage.removeItem('heisei_key'); const typed = !KEY; PIN = KEY = ''; showPin(typed ? 'Wrong PIN, or too many tries. If you are sure it is right, wait 30 minutes.' : 'Please enter the staff PIN again.'); throw new Error('pin'); }
+  if (j.ok && j.key) { KEY = j.key; localStorage.setItem('heisei_key', KEY); PIN = ''; localStorage.removeItem('heisei_pin'); }
   return j;
 }
 
 /* ---------- PIN ---------- */
 function showPin(msg) { $('#app').hidden = true; $('#pinv').hidden = false; $('#pinerr').textContent = msg || ''; $('#pinin').focus(); }
 $('#pinbtn').onclick = async () => {
-  PIN = $('#pinin').value.trim(); if (!PIN) return;
-  try { const j = await api({ action: 'config' }); if (j.ok) { localStorage.setItem('heisei_pin', PIN); cfg = j; start(); } } catch (e) { if (e.message !== 'pin') $('#pinerr').textContent = e.message === 'script' ? 'The Google Sheet script answered with an error. Ask the owner to check it.' : 'Could not connect. Check the internet.'; }
+  KEY = ''; PIN = $('#pinin').value.trim(); if (!PIN) return;
+  try { const j = await api({ action: 'config' }); if (j.ok) { $('#pinin').value = ''; if (!KEY) localStorage.setItem('heisei_pin', PIN); cfg = j; start(); } } catch (e) { if (e.message !== 'pin') $('#pinerr').textContent = e.message === 'script' ? 'The Google Sheet script answered with an error. Ask the owner to check it.' : 'Could not connect. Check the internet.'; }
 };
 $('#pinin').onkeydown = e => { if (e.key === 'Enter') $('#pinbtn').click(); };
 
@@ -363,10 +365,10 @@ $('#wsave').onclick = () => addWalkin(false);
 $('#wforce').onclick = () => addWalkin(true);
 
 /* refresh every minute while open */
-setInterval(() => { if (!document.hidden && PIN && !$('#app').hidden && !document.querySelector('.card.open') && !$('#wsheet').classList.contains('on')) load(true); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && PIN && !$('#app').hidden) load(true); });
+setInterval(() => { if (!document.hidden && (KEY || PIN) && !$('#app').hidden && !document.querySelector('.card.open') && !$('#wsheet').classList.contains('on')) load(true); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (KEY || PIN) && !$('#app').hidden) load(true); });
 
-if (PIN) api({ action: 'config' }).then(j => { if (j.ok) { cfg = j; start(); } }).catch(e => { if (e.message !== 'pin') { $('#pinv').hidden = true; $('#app').hidden = false; $('#list').innerHTML = e.message === 'script' ? '<p class="empty">The Google Sheet script answered with an error. The owner needs to check the Apps Script (see the owner\'s setup steps).</p>' : '<p class="empty">Could not connect. Check the internet, then pull down to refresh.</p>'; } });
+if (KEY || PIN) api({ action: 'config' }).then(j => { if (j.ok) { cfg = j; start(); } }).catch(e => { if (e.message !== 'pin') { $('#pinv').hidden = true; $('#app').hidden = false; $('#list').innerHTML = e.message === 'script' ? '<p class="empty">The Google Sheet script answered with an error. The owner needs to check the Apps Script (see the owner\'s setup steps).</p>' : '<p class="empty">Could not connect. Check the internet, then pull down to refresh.</p>'; } });
 else showPin();
 </script>
 </body>
