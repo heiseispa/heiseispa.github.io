@@ -4,11 +4,16 @@
 const BOOKING_URL = 'https://script.google.com/macros/s/AKfycbxytMGe5E0kotkWjwTSRqK5nw4Ad6sEH6b57mEP7-AKZkAZ3IqMFAR42gI9ir1Cs_5f3g/exec';
 const OPEN_HOUR = 13;                     // first booking at 1 PM
 const LAST_CALL_HOUR = 19;                // last call (latest START time) on normal days: 7 PM
-// Special days, e.g. holidays: a different last call for that date only (24h clock). Old lines can be deleted any time.
-const LAST_CALL = { '2026-12-21': 20 };   // Mon Dec 21 holiday: last call 8 PM
-const CLOSE_HOUR = 24;                    // a service that starts by last call may run until midnight
+// Special days (24h clock). The Google Sheet script reads these too, so keep each list on ONE line. Old dates can be deleted any time.
+// LAST_CALL: latest START that day, 0 = closed all day. OPEN_AT: first booking that day. CLOSE_AT: every service must be finished by then.
+const LAST_CALL = { '2026-12-24': 18, '2026-12-25': 0, '2026-12-31': 17 };
+const OPEN_AT = { '2026-12-26': 12, '2026-12-27': 12, '2026-12-28': 12, '2026-12-29': 12, '2026-12-30': 12, '2026-12-31': 12, '2027-01-01': 12 };
+const CLOSE_AT = { '2026-12-24': 19, '2026-12-26': 22, '2026-12-27': 22, '2026-12-28': 22, '2026-12-29': 22, '2026-12-30': 22, '2026-12-31': 18, '2027-01-01': 22 };
+const CLOSE_HOUR = 24;                    // on other days, a service that starts by last call may run until midnight
 function lastCallMin(date) { return (LAST_CALL[date] != null ? LAST_CALL[date] : LAST_CALL_HOUR) * 60; }
-function hoursText(date) { const h = (LAST_CALL[date] != null ? LAST_CALL[date] : LAST_CALL_HOUR); return 'Open 1 PM · last call ' + ((h % 12) || 12) + ' PM'; }
+function openMin(date) { return (OPEN_AT[date] != null ? OPEN_AT[date] : OPEN_HOUR) * 60; }
+function closeMin(date) { return (CLOSE_AT[date] != null ? CLOSE_AT[date] : CLOSE_HOUR) * 60; }
+function isClosed(date) { return LAST_CALL[date] === 0; }
 const DAYS_AHEAD = 14;                    // how many days customers can book ahead
 const CAPACITY = { bed: 6, seat: 6, staff: 9 }; // massage beds, foot spa seats, staff on duty
 
