@@ -125,7 +125,7 @@ function checkGuestBooking(b) {
   if (ahead === 0 && start < minutesNow() - 20) return { ok: false, error: 'bad time' };
   if (!m) return null; // the menu has never been read (website unreachable): fall back to the basic checks in saveBooking
 
-  const names = String(b.service || '').split(' + '), find = menu => names.map(n => menu.items[n]);
+  const names = String(b.service || '').split(' + '), find = menu => names.map(n => Object.prototype.hasOwnProperty.call(menu.items, n) ? menu.items[n] : null); // only names really on the menu
   const lastCall = menu => (menu.special[b.date] != null ? menu.special[b.date] : menu.last) * 60;
   const total = list => list.reduce((t, x) => t + x[1], 0);
   let items = find(m);
