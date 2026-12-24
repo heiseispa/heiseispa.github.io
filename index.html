@@ -142,6 +142,7 @@ label.f textarea{min-height:80px;resize:vertical}
 .add{min-width:0;width:48px;padding:0;border-radius:50%;box-shadow:none;background:var(--soft);font-size:24px;line-height:1;font-weight:400}
 .add[aria-pressed=true]{font-size:20px;font-weight:700}
 .best .add{width:auto;border-radius:99px;padding:0 24px;font-size:17px;font-weight:700;background:var(--btn);color:var(--btnink)}
+#human:not(:empty){margin-top:16px}
 #visit .txt{gap:20px}.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
 .go a{display:inline-flex;align-items:center;min-height:54px;padding:0 24px;border-radius:14px;text-decoration:none;font-weight:700;background:var(--bandink);color:var(--band)}
 .go a+a{background:none;color:var(--bandink);box-shadow:inset 0 0 0 2px var(--bandink)}
@@ -351,6 +352,7 @@ function refocus(draw) {
 function renderStep() { refocus(drawStep); }
 function renderTimes() { refocus(drawTimes); }
 function drawStep() {
+  stopWaiting();
   setErr('');
   $('#stepno').textContent = 'Step ' + step + ' of 4';
   $('#next').textContent = ['Choose a day', 'Choose a time', 'Enter your details', 'Confirm booking'][step - 1];
@@ -383,7 +385,10 @@ function drawStep() {
       <label class="f">Mobile number<input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XX XXX XXXX" value="${esc(B.phone)}" required></label>
       <label class="f">Anything we should know? (optional)<small>Tell us if you are pregnant, injured or have a health condition.</small><textarea id="f-note" rows="2">${esc(B.note)}</textarea></label>
       <p class="pay">Nothing to pay now. Pay at the spa: cash, GCash or BDO transfer.</p>
-      <p class="grace">We hold each booking for <b>15 minutes</b>. If you asked for a specific therapist or service and arrive later than that, we may give them to a walk-in guest. Running late? Please call <a href="tel:09662838949">0966 283 8949</a> and we'll do our best to keep your spot.</p></div>`;
+      <p class="grace">We hold each booking for <b>15 minutes</b>. If you asked for a specific therapist or service and arrive later than that, we may give them to a walk-in guest. Running late? Please call <a href="tel:09662838949">0966 283 8949</a> and we'll do our best to keep your spot.</p>
+      <p class="grace">We use your name, number and note only to prepare for your visit. To see, correct or remove them, call us on the same number.<span id="cfnote" hidden> Cloudflare checks that bookings come from real people.</span></p>
+      <div id="human"></div></div>`;
+    startCheck();
     ['name','phone','note'].forEach(k => $('#f-' + k).oninput = e => { B[k] = e.target.value; e.target.removeAttribute('aria-invalid'); setErr(''); });
     $('#next').disabled = false;
   }
@@ -405,6 +410,7 @@ function fits(u, start, segs, n) {
 async function fetchBookings(date) {
   if (!BOOKING_URL) return [];
   const j = await ask(BOOKING_URL + '?action=day&date=' + encodeURIComponent(date), {}, 20000); if (!j.ok) throw new Error(j.error || 'failed');
+  siteKey = j.sitekey || '';
   return j.bookings;
 }
 async function loadTimes() {
@@ -497,6 +503,39 @@ function restore() {
 }
 ['pagehide', 'visibilitychange', 'click', 'input'].forEach(t => addEventListener(t, keep));
 
+/* ---------- robot check (Cloudflare Turnstile) ----------
+   Off until the booking script has both keys; then it sends the Site key along with the open times.
+   Guests normally see nothing. A small box appears only when Cloudflare is unsure. */
+let siteKey = '', token = '', widget = null, waiting = 0;
+const CHECK_FAILED = "We couldn't check that you're a real person. Please try again, or call 0966 283 8949 to book.";
+let loader = null;
+const loadTurnstile = () => loader ||= new Promise((yes, no) => {
+  const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  s.onload = () => window.turnstile ? yes() : no(); s.onerror = no; document.head.append(s);
+}).catch(e => { loader = null; throw e; });
+function stopWaiting() { clearTimeout(waiting); waiting = 0; }
+async function startCheck() {
+  stopWaiting(); token = '';
+  if (widget !== null) { try { turnstile.remove(widget); } catch {} widget = null; }
+  if (!siteKey) return;
+  const box = $('#human'); $('#cfnote').hidden = false;
+  try { await loadTurnstile(); } catch { if (box.isConnected && waiting) checkFailed(); return; }
+  if (!box.isConnected || box.childElementCount) return;
+  widget = turnstile.render(box, {
+    sitekey: siteKey, action: 'book', appearance: 'interaction-only', size: 'flexible', theme: 'light', language: 'en',
+    callback: t => { token = t; if (waiting) { stopWaiting(); setErr(''); $('#next').click(); } },
+    'expired-callback': () => { token = ''; },
+    'error-callback': () => { token = ''; if (waiting) checkFailed(); return true; },
+    'before-interactive-callback': () => { if (waiting) { stopWaiting(); setErr('Please tick the box above, then confirm.'); } box.scrollIntoView({ block: 'center' }); }
+  });
+}
+function checkFailed() { stopWaiting(); setErr(CHECK_FAILED); }
+function needsCheck() { // true while there is no pass yet; the booking goes out by itself once it arrives
+  if (!siteKey || token) return false;
+  if (!waiting) { setErr('One moment, checking your booking…'); waiting = setTimeout(checkFailed, 15000); if (widget === null) startCheckAgain(); }
+  return true;
+}
+function startCheckAgain() { const w = waiting; waiting = 0; startCheck(); waiting = w; }
 /* ---------- send the booking ---------- */
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 async function ask(url, opts, ms) { // fetch that gives up after a while instead of waiting forever
@@ -515,16 +554,21 @@ $('#next').onclick = async () => {
   const wrong = (id, t) => { setErr(t); $(id).setAttribute('aria-invalid', 'true'); $(id).focus(); };
   if (B.name.trim().length < 2) return wrong('#f-name', 'Please enter your name.');
   if (!/^(09\d{9}|\+639\d{9})$/.test(phone)) return wrong('#f-phone', 'Please enter a mobile number like 0917 123 4567.');
+  if (needsCheck()) return;
   setErr('');
   const payload = { action: 'book', date: B.date, start: B.time, min: chosenMin(), res: chosenRes(), segs: segments(), guests: B.guests,
     service: chosenName(), price: pricePerPerson(), name: B.name.trim(), phone, note: B.note.trim() };
   const key = JSON.stringify(payload);          // the same booking keeps the same id,
   if (B.key !== key) { B.key = key; B.id = newId(); } // so trying again can't save it twice
   payload.id = B.id; keep(); setSending(true);
+  if (token) { payload.token = token; token = ''; } // each pass works once
   let j = { ok: true };
   try { if (BOOKING_URL) j = await ask(BOOKING_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }, 45000); }
   catch { j = null; }
   setSending(false); $('#next').textContent = 'Confirm booking';
+  if (j && j.error === 'human') { siteKey = j.sitekey || siteKey; startCheck(); return setErr(CHECK_FAILED); }
+  if (!j || !j.ok) startCheck(); // get a new pass ready for the next try
+  if (j && j.error === 'limit') return setErr('We can\'t take this booking online right now. Please call 0966 283 8949 and we\'ll book it for you.');
   if (!j) { $('#next').textContent = 'Try again'; return setErr("We didn't get an answer, maybe a weak signal. Please tap Try again, or call 0966 283 8949 to check your booking."); }
   if (!j.ok && j.error === 'full') { 
     B.time = null; notice = 'Sorry, someone just took that time. Please pick another.';

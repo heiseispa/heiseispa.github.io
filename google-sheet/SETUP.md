@@ -22,9 +22,21 @@ Do this on a computer if you can. The Google script editor is hard to use on a p
 5. Send that URL to Claude in the project thread. Claude puts it into the website.
 
 ## Updating the script later (keeps the same website link)
-1. In the sheet, open **Extensions > Apps Script**, select all, delete, and paste the new `Code.gs`. Put your email back in `OWNER_EMAIL`, then save.
-2. Choose **fixAllTabs** in the function menu and click **Run**.
-3. Click **Deploy > Manage deployments**, tap the pencil, set **Version: New version**, and click **Deploy**. The link stays the same.
+1. In the sheet, open **Extensions > Apps Script**. Copy your own `OWNER_EMAIL`, `STAFF_PIN` and `STAFF_NAMES` lines somewhere safe.
+2. Select all, delete, and paste the new `Code.gs`. Put your three lines back, then save.
+3. Choose **setup** in the function menu and click **Run**. If Google asks for permission, allow it. **Do this before deploying:** without the new permission the script can't read prices or run the robot check.
+4. Read the **Execution log** at the bottom. Fix anything marked **TO DO** that you want on.
+5. Click **Deploy > Manage deployments**, tap the pencil, set **Version: New version**, and click **Deploy**. The link stays the same.
+
+## Turnstile robot check (optional, free)
+1. In Cloudflare, open **Turnstile** and add a widget. Hostname: `heiseispa.github.io`. Mode: **Managed**. You get a Site key and a Secret key.
+2. In Apps Script, open **Project Settings** (the gear), then **Script properties**, and add these two:
+   - `TURNSTILE_SITE_KEY` with the Site key
+   - `TURNSTILE_SECRET_KEY` with the Secret key. Never put this one on the website, in GitHub or in a chat.
+3. Go back to the editor and run **checkSetup**. The log should say the robot check is on.
+4. Make one test booking on the website, then cancel it.
+
+The check is on only while both keys are there. To turn it off, delete either one. No redeploy is needed for that.
 
 ## How the sheet works
 - The **Overview** tab, first in the list, shows the day's earnings: total, Cash, GCash, BDO bank transfer, how many paid, and earnings per staff. It shows today; type another date in the yellow cell to see that day.
@@ -37,8 +49,9 @@ Do this on a computer if you can. The Google script editor is hard to use on a p
 
 ## Staff page
 - Staff use **heiseispa.github.io/desk.html** on their phones: see each day's bookings, tap to set Status, Staff and Payment, add walk-ins, and see the day's Cash / GCash / BDO totals.
-- Set a PIN in `STAFF_PIN` at the top of the script (for example `'4821'`) and redeploy. Staff enter it once per phone. After 10 wrong PINs the page locks for 10 minutes.
-- To change the PIN, edit `STAFF_PIN` and redeploy (New version). Every phone then has to enter the new PIN.
+- Set a PIN of 8 or more digits in `STAFF_PIN` at the top of the script and redeploy. Staff enter it once per phone. After 10 wrong PINs nobody new can sign in for 30 minutes, but phones that are already signed in keep working.
+- To change the PIN, edit `STAFF_PIN` and redeploy (New version). Every phone then has to enter the new PIN. Do this when a staff phone is lost or someone leaves.
+- Deleted bookings are copied to a hidden tab, **Deleted bookings**. To see it: **View > Hidden sheets**.
 
 ## Logbook (automatic archive)
 - Every night around 3 AM, day tabs older than 3 days move into a monthly **Log** tab (like **Log 2026-12**), one row per customer with the date added. The day's totals go onto one line of the **Daily totals** tab. Then the day tab is removed, so the tab bar stays short. Nothing is lost.
@@ -48,4 +61,6 @@ Do this on a computer if you can. The Google script editor is hard to use on a p
 
 ## Limits the website follows
 6 massage beds, 6 foot spa / nail seats, 9 staff at the same time. Bookings start from 1 PM, last call (latest start) 7 PM, up to 14 days ahead. Holiday last calls go in `LAST_CALL` in config.js.
-To change these, edit the SETTINGS block at the top of both `index.html` and `Code.gs` (or ask Claude).
+The script reads services, prices and last call from the website's config.js and checks every online booking against them, so a price is changed in one place only.
+One mobile number can make 3 online bookings a day, and the website takes 40 a day in total (`MAX_PER_PHONE` and `MAX_ONLINE` in `Code.gs`). Staff are not limited.
+To change beds, seats, staff or opening time, edit the settings at the top of both `config.js` and `Code.gs` (or ask Claude).
