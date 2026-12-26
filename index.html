@@ -204,8 +204,9 @@ main{overflow-x:clip}
   <div class="opening pad"><p role="note">We're in our soft opening. Thank you for your patience while we settle in.</p></div>
   <div id="prices" class="pad"><div class="side"><h2>Choose your services</h2><p class="incl">Every visit includes a foot wash, a hot towel, and tea or coffee.</p><div class="tabs" id="ptabs"></div></div><div id="svc-list"></div></div>
   <div id="visit"><img src="photos/storefront-warm.jpg" alt="The lit Heisei Japanese Spa sign on the building at dusk" loading="lazy"><div class="txt pad"><h2>Visit us</h2><p>Quezon Ave, Sto. Angel Sur<br>Sta. Cruz, Laguna</p>
-    <p>Open 1 PM, last call 7 PM<br>Walk-ins welcome, free WiFi</p>
-    <p id="holiday" hidden><b>Holiday hours</b><br>Dec 24: 10 AM to 7 PM<br>Dec 25: Closed<br>Dec 26 to 30: 12 noon to 10 PM<br>Dec 31: 10 AM to 6 PM<br>Jan 1: 12 noon to 10 PM<br>For 10 AM to 12 noon, please call at least 1 day ahead. A 50% down payment is required.</p>
+    <p>Open 1 PM, last call 7 PM<br>Appointments and walk-ins welcome<br>Free WiFi</p>
+    <p>Pay by cash, GCash or bank transfer</p>
+    <p id="holiday" hidden><b>Holiday hours</b><br>Dec 26 to 30: 12 noon to 10 PM<br>Dec 31: Closed<br>Jan 1: Closed<br>For 10 AM to 12 noon, please call at least 1 day ahead.</p>
     <div class="go"><a href="https://maps.app.goo.gl/vEav8M7jKzYP3ojR7" target="_blank" rel="noopener">Open in Maps</a><a href="tel:09662838949">Call 0966 283 8949</a></div></div></div>
   <div id="cartbar" hidden><p id="toast" role="status" hidden></p><button data-cart><span id="cartsum"></span><strong>View cart</strong></button></div>
 </section>
@@ -388,7 +389,7 @@ function drawStep() {
       <label class="f">Your name<input id="f-name" type="text" autocomplete="name" value="${esc(B.name)}" required></label>
       <label class="f">Mobile number<input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XX XXX XXXX" value="${esc(B.phone)}" required></label>
       <label class="f">Anything we should know? (optional)<small>Tell us if you are pregnant, injured or have a health condition.</small><textarea id="f-note" rows="2">${esc(B.note)}</textarea></label>
-      <p class="pay">Nothing to pay now. Pay at the spa: cash, GCash or BDO transfer.</p>
+      <p class="pay">Nothing to pay now. Pay at the spa: cash, GCash or bank transfer (BDO).</p>
       <p class="grace">We hold each booking for <b>15 minutes</b>. If you asked for a specific therapist or service and arrive later than that, we may give them to a walk-in guest. Running late? Please call <a href="tel:09662838949">0966 283 8949</a> and we'll do our best to keep your spot.</p>
       <p class="grace">We use your name, number and note only to prepare for your visit. To see, correct or remove them, call us on the same number.<span id="cfnote" hidden> Cloudflare checks that bookings come from real people.</span></p>
       <div id="human"></div></div>`;
@@ -454,7 +455,7 @@ function drawTimes() {
   }
   const any = slots.length > 0;
   let html = `<div class="step"><h1>Pick a time</h1><p class="sub">${dateLabel(B.date)}${B.time !== null ? `, ${hm(B.time)} to ${hm(B.time + chosenMin())}` : `. Your visit takes ${duration(chosenMin())}.`}${CLOSE_AT[B.date] != null ? ` · Holiday hours: last call ${hm(lastCallMin(B.date))}, we close at ${hm(closeMin(B.date))}` : ''}</p>`;
-  if (OPEN_AT[B.date] != null) html += `<p class="muted">For 10 AM to 12 noon, please call <a href="tel:09662838949">0966 283 8949</a> at least 1 day ahead. A 50% down payment is required.</p>`;
+  if (OPEN_AT[B.date] != null) html += `<p class="muted">For 10 AM to 12 noon, please call <a href="tel:09662838949">0966 283 8949</a> at least 1 day ahead.</p>`;
   if (any) {
     html += `<p style="margin:0 0 8px">Hour</p><div class="times" style="grid-template-columns:repeat(3,minmax(0,1fr))">` +
       hours.map(x => x.open ? `<button class="opt" data-hour="${x.h}" aria-pressed="${B.hour === x.h}">${hourLabel(x.h)}</button>`

@@ -6,9 +6,9 @@ const OPEN_HOUR = 13;                     // first booking at 1 PM
 const LAST_CALL_HOUR = 19;                // last call (latest START time) on normal days: 7 PM
 // Special days (24h clock). The Google Sheet script reads these too, so keep each list on ONE line. Old dates can be deleted any time.
 // LAST_CALL: latest START that day, 0 = closed all day. OPEN_AT: first booking that day. CLOSE_AT: every service must be finished by then.
-const LAST_CALL = { '2026-12-24': 18, '2026-12-25': 0, '2026-12-31': 17 };
-const OPEN_AT = { '2026-12-26': 12, '2026-12-27': 12, '2026-12-28': 12, '2026-12-29': 12, '2026-12-30': 12, '2026-12-31': 12, '2027-01-01': 12 };
-const CLOSE_AT = { '2026-12-24': 19, '2026-12-26': 22, '2026-12-27': 22, '2026-12-28': 22, '2026-12-29': 22, '2026-12-30': 22, '2026-12-31': 18, '2027-01-01': 22 };
+const LAST_CALL = { '2026-12-24': 18, '2026-12-25': 0, '2026-12-31': 0, '2027-01-01': 0 };
+const OPEN_AT = { '2026-12-26': 12, '2026-12-27': 12, '2026-12-28': 12, '2026-12-29': 12, '2026-12-30': 12 };
+const CLOSE_AT = { '2026-12-24': 19, '2026-12-26': 22, '2026-12-27': 22, '2026-12-28': 22, '2026-12-29': 22, '2026-12-30': 22 };
 const CLOSE_HOUR = 24;                    // on other days, a service that starts by last call may run until midnight
 function lastCallMin(date) { return (LAST_CALL[date] != null ? LAST_CALL[date] : LAST_CALL_HOUR) * 60; }
 function openMin(date) { return (OPEN_AT[date] != null ? OPEN_AT[date] : OPEN_HOUR) * 60; }
