@@ -132,13 +132,17 @@ const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH');
 const DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 const ALL = GROUPS.flatMap(g => g.items);
+// The time in the Philippines, whatever the phone is set to (UTC+8 all year).
+const spaNow = () => new Date(Date.now() + (480 + new Date().getTimezoneOffset()) * 60000);
+// The spa's day starts at 4 AM, so late guests can still be finished after midnight.
+const workDay = () => { const n = spaNow(); return new Date(n.getFullYear(), n.getMonth(), n.getDate() - (n.getHours() < 4 ? 1 : 0)); };
 // Sheets may turn "12:30 PM" into a date, so build the time from the start minutes instead.
 function fmtTime(r) { const m = Number(r.start); if (!isFinite(m) || !m) return String(r.time).slice(0, 8); const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); }
 const STATUSES = ['Booked', 'Arrived', 'Done', 'No-show', 'Cancelled'];
 let PIN = localStorage.getItem('heisei_pin') || ''; // only until the script gives this phone its own key
 let KEY = localStorage.getItem('heisei_key') || '';
 let cfg = { staff: [], payments: ['Cash', 'GCash', 'BDO'] };
-let day = new Date(), rows = [], openId = null, view = 'active';
+let day = workDay(), lastWorkDay = ymd(day), rows = [], openId = null, view = 'active';
 const VIEWS = [['active', 'To do', r => r.status === 'Booked' || r.status === 'Arrived'], ['done', 'Done', r => r.status === 'Done'], ['closed', 'Cancelled', r => r.status === 'Cancelled' || r.status === 'No-show']];
 let recentStaff = JSON.parse(localStorage.getItem('heisei_recent_staff') || '[]');
 
@@ -165,12 +169,13 @@ function start() { $('#pinv').hidden = true; $('#app').hidden = false; load(); }
 function setDay(d) { day = d; openId = null; view = 'active'; load(); }
 $('#prev').onclick = () => setDay(new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1));
 $('#next').onclick = () => setDay(new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1));
+let loadNo = 0;
 async function load(quiet) {
-  const today = ymd(new Date()) === ymd(day);
+  const no = ++loadNo, now = workDay(), today = ymd(now) === ymd(day); // only the newest answer is shown
   $('#dlabel').innerHTML = `${DN[day.getDay()]}, ${MN[day.getMonth()]} ${day.getDate()}<small>${today ? 'Today' : ''}</small>`;
-  if (!quiet) $('#list').innerHTML = '<p class="empty">Loading…</p>';
-  try { const j = await api({ action: 'list', date: ymd(day) }); rows = j.rows || []; render(); }
-  catch (e) { if (e.message !== 'pin') $('#list').innerHTML = '<p class="empty">Could not load. Check the internet and pull down to refresh.</p>'; }
+  if (!quiet) { rows = []; totals(); $('#list').innerHTML = '<p class="empty">Loading…</p>'; }
+  try { const j = await api({ action: 'list', date: ymd(day) }); if (no !== loadNo) return; if (!j.ok) throw new Error('script'); rows = j.rows || []; render(); }
+  catch (e) { if (no === loadNo && !quiet && e.message !== 'pin') $('#list').innerHTML = '<p class="empty">Could not load the bookings. Check the internet and pull down to refresh.</p>'; }
 }
 function totals() {
   const paid = rows.filter(r => r.payment && r.status !== 'Cancelled' && r.status !== 'No-show'), sum = t => paid.filter(r => r.payment === t).reduce((a, r) => a + r.price, 0);
@@ -310,7 +315,7 @@ $('#list').addEventListener('click', e => {
   if (ln) { const c = getCart(rows.find(q => q.id === id)), x = c.items[Number(ln.dataset.len)], s = baseOf(x);
     Object.assign(x, ln.dataset.v === 'short' ? { name: s.name + ' (1 hr)', price: 499, min: 60 } : { name: s.name, price: s.price, min: s.min }); render(); return; }
   if (e.target.closest('[data-startsave]')) {
-    const v = card.querySelector('[data-start]').value; if (!v) return; const [h, m] = v.split(':').map(Number), st = h * 60 + m;
+    const v = card.querySelector('[data-start]').value; if (!v) return; const [h, m] = v.split(':').map(Number), st = Math.min(h * 60 + Math.round(m / 5) * 5, 1435); // the Sheet keeps 5-minute steps
     save(id, { start: st }, { start: st, time: '' }); return;
   }
   if (e.target.closest('[data-cartundo]')) { cart = null; render(); return; }
@@ -320,7 +325,7 @@ $('#list').addEventListener('click', e => {
     removeRow(id); return;
   }
   if (e.target.closest('[data-cartsave]')) { saveCart(id); return; }
-  if (e.target.closest('[data-pricesave]')) save(id, { price: Number(card.querySelector('[data-price]').value) || 0 });
+  if (e.target.closest('[data-pricesave]')) { const box = card.querySelector('[data-price]'); if (box.value.trim() === '' || !(Number(box.value) >= 0)) { box.focus(); return; } save(id, { price: Number(box.value) }); }
 });
 
 /* ---------- walk-in ---------- */
@@ -336,12 +341,13 @@ $('#wsvc').onchange = () => { W.short = false; wRender(); };
 document.querySelectorAll('[data-wlen]').forEach(b => b.onclick = () => { W.short = b.dataset.wlen === 'short'; wRender(); });
 $('#wguests').onclick = e => { const b = e.target.closest('[data-wg]'); if (b) { W.guests = Number(b.dataset.wg); wRender(); } };
 $('#walkin').onclick = () => {
-  const n = new Date(), m = Math.floor((n.getHours() * 60 + n.getMinutes()) / 10) * 10;
+  walkId = ''; const n = spaNow(), m = Math.floor((n.getHours() * 60 + n.getMinutes()) / 10) * 10;
   $('#wtime').value = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   W = { short: false, guests: 1 }; $('#werr').textContent = ''; $('#wforce').hidden = true; wRender();
   $('#wsheet').classList.add('on');
 };
 $('#wcancel').onclick = () => $('#wsheet').classList.remove('on');
+let walkId = '', walkKey = ''; // the same walk-in keeps the same id, so trying again on a weak signal can't save it twice
 async function addWalkin(force) {
   const s = ALL.find(x => x.id === $('#wsvc').value), [hh, mm] = $('#wtime').value.split(':').map(Number);
   const min = W.short ? 60 : s.min, startMin = hh * 60 + mm;
@@ -350,7 +356,9 @@ async function addWalkin(force) {
       : 'That is outside booking hours (' + at(openMin(key)) + ' to last call ' + at(lastCallMin(key)) + (CLOSE_AT[key] != null ? ', finished by ' + at(closeMin(key)) : '') + ').'; $('#wforce').hidden = false; return; }
   const body = { action: 'book', walkin: true, force: !!force, date: ymd(day), start: startMin, min, res: s.res, segs: [{ res: s.res, off: 0, min }], guests: W.guests,
     service: s.name + (W.short ? ' (1 hr)' : ''), price: W.short ? 499 : s.price, name: $('#wname').value.trim() || 'Walk-in', phone: $('#wphone').value, note: '' };
-  $('#wsave').disabled = true; $('#werr').textContent = 'Adding…';
+  const k = JSON.stringify(body); if (!walkId || walkKey !== k) { walkKey = k; walkId = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+  body.id = walkId;
+  $('#wsave').disabled = $('#wforce').disabled = true; $('#werr').textContent = 'Adding…';
   try {
     const j = await api(body);
     if (!j.ok) {
@@ -361,14 +369,20 @@ async function addWalkin(force) {
     }
     $('#wsheet').classList.remove('on'); load(true);
   } catch (e) { if (e.message !== 'pin') $('#werr').textContent = 'Could not connect. Try again.'; }
-  finally { $('#wsave').disabled = false; }
+  finally { $('#wsave').disabled = $('#wforce').disabled = false; }
 }
 $('#wsave').onclick = () => addWalkin(false);
 $('#wforce').onclick = () => addWalkin(true);
 
-/* refresh every minute while open */
-setInterval(() => { if (!document.hidden && (KEY || PIN) && !$('#app').hidden && !document.querySelector('.card.open') && !$('#wsheet').classList.contains('on')) load(true); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && (KEY || PIN) && !$('#app').hidden) load(true); });
+/* refresh every minute and when coming back to the page, but never while someone is in the middle of an edit */
+function refresh() {
+  if (document.hidden || !(KEY || PIN) || $('#app').hidden || document.querySelector('.card.open') || $('#wsheet').classList.contains('on')) return;
+  const now = workDay(), was = lastWorkDay; lastWorkDay = ymd(now);
+  if (was !== lastWorkDay && ymd(day) === was) setDay(now); // left open overnight: move on to the new day
+  else load(true);
+}
+setInterval(refresh, 60000);
+document.addEventListener('visibilitychange', refresh);
 
 if (KEY || PIN) api({ action: 'config' }).then(j => { if (j.ok) { cfg = j; start(); } }).catch(e => { if (e.message !== 'pin') { $('#pinv').hidden = true; $('#app').hidden = false; $('#list').innerHTML = e.message === 'script' ? '<p class="empty">The Google Sheet script answered with an error. The owner needs to check the Apps Script (see the owner\'s setup steps).</p>' : '<p class="empty">Could not connect. Check the internet, then pull down to refresh.</p>'; } });
 else showPin();

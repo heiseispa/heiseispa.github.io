@@ -111,7 +111,7 @@ label.f textarea{min-height:80px;resize:vertical}
 #toast{background:var(--card);color:var(--cardink);border-radius:12px;padding:10px 16px;margin-bottom:8px;font-size:15px;box-shadow:0 4px 20px #0003}
 #cartbar button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;border:0;border-radius:14px;padding:0 20px;background:var(--btn);color:var(--btnink);cursor:pointer;box-shadow:0 6px 24px #0004;font-size:15px;text-align:left}
 #cartbar b{font-size:19px;margin-right:6px}#cartbar strong{white-space:nowrap;font-size:17px}
-#v-home.has-cart{padding-bottom:0}
+#visit:has(+#cartbar:not([hidden])){padding-bottom:96px}
 #v-book .actions{position:sticky;bottom:0;background:var(--ground);padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px))}
 #v-book .wrap{padding-bottom:0}
 .cart{margin-top:18px;background:var(--card);color:var(--cardink);border-radius:14px;padding:4px 18px}
@@ -245,6 +245,9 @@ const DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MN = ['Jan','Feb','Mar',
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 const hm = mins => { const h = Math.floor(mins/60), m = mins%60; return (h%12||12) + ':' + String(m).padStart(2,'0') + ' ' + (h<12?'AM':'PM'); };
 
+// The time in the Philippines, also for guests booking from abroad (UTC+8 all year).
+const spaNow = () => new Date(Date.now() + (480 + new Date().getTimezoneOffset()) * 60000);
+
 let B = {}; // booking state
 let step = 1;
 
@@ -266,7 +269,7 @@ document.addEventListener('click', e => {
   const tb = e.target.closest('[data-tab]'); if (tb) { tab = Number(tb.dataset.tab); renderMenu(); $(`[data-tab="${tab}"]`).focus({ preventScroll: true }); }
 });
 
-if (ymd(new Date()) <= '2027-01-01') $('#holiday').hidden = false; // the holiday hours hide themselves after New Year's Day
+if (ymd(spaNow()) <= '2027-01-01') $('#holiday').hidden = false; // the holiday hours hide themselves after New Year's Day
 
 /* ---------- services list ---------- */
 /* ---------- booking cart ---------- */
@@ -280,17 +283,9 @@ const TABS = [
   { name: 'Extras', items: GROUPS.filter(g => g.addon).flatMap(g => g.items) }
 ];
 let tab = 0;
-// Plain English first; the Japanese name stays underneath (and in the Google Sheet).
-const PLAIN = {
-  zhen: 'Full body massage', koshi: 'Back and hips massage', senaka: 'Back and shoulders massage', ashite: 'Massage with hand and foot reflex',
-  ventoza: 'Massage with ventosa', kazan: 'Hot stone massage', take: 'Bamboo massage', kami: 'Massage, hair spa and body scrub',
-  sauna: 'Massage and sauna', air: 'Massage with air cupping', mimi: 'Massage with ear candling',
-  ftrad: 'Foot spa and pedicure', frelax: 'Foot spa, manicure and pedicure', fult: 'Foot spa with hot stone massage'
-};
-const EXTRA = { ftrad: 'with scrub', frelax: 'with foot reflex and lemon', fult: 'with scrub, manicure / pedicure, foot reflex and lemon' };
-const label = s => PLAIN[s.id] || s.name.replace(/ only$/, '');
-const subName = s => PLAIN[s.id] ? s.name : '';
-const subLine = s => [subName(s), EXTRA[s.id]].filter(Boolean).join(', ');
+// Services are shown the way the printed menu has them: the menu name, then what is included.
+const label = s => s.name;
+const subName = s => s.desc;
 const tabOf = id => TABS.find(t => t.items.some(s => s.id === id));
 function cartItems() {
   const items = CART.map(id => ALL.find(s => s.id === id)), rank = s => s.res === 'seat' ? 2 : tabOf(s.id).one ? 0 : 1;
@@ -327,12 +322,12 @@ function toggleItem(id) {
 function renderMenu(msg) {
   $('#ptabs').innerHTML = TABS.map((t, i) => `<button data-tab="${i}" aria-pressed="${i === tab}">${t.name}</button>`).join('');
   const btn = (s, best) => { const on = CART.includes(s.id); return `<button class="add" data-item="${s.id}" aria-pressed="${on}" aria-label="${on ? 'Remove' : 'Add'} ${esc(label(s))}">${best ? (on ? 'Added ✓' : 'Add') : on ? '✓' : '+'}</button>`; };
-  const line = (s, price) => `<div class="item"><div><b>${esc(label(s))}</b>${subLine(s) ? `<span>${esc(subLine(s))}</span>` : ''}${price ? `<span>${duration(s.min)}</span>` : ''}</div><div class="r">${price ? `<strong>${peso(s.price)}</strong>` : ''}${btn(s)}</div></div>`;
+  const line = (s, price) => `<div class="item"><div><b>${esc(label(s))}</b>${s.desc ? `<span>${esc(s.desc)}</span>` : ''}${price ? `<span>${duration(s.min)}</span>` : ''}</div><div class="r">${price ? `<strong>${peso(s.price)}</strong>` : ''}${btn(s)}</div></div>`;
   const items = TABS[tab].items, list = $('#svc-list');
   list.classList.toggle('g', tab === 0);
   if (tab === 0) { // massages: best seller first, the rest grouped by price and length
     const z = items[0], rest = items.slice(1), keys = [...new Set(rest.map(s => s.price + '|' + s.min))];
-    list.innerHTML = `<div class="item best"><div><b>${esc(label(z))}</b><span>${esc(z.name)}, our best seller</span><span class="m"><strong>${peso(z.price)}</strong> · ${duration(z.min)}</span></div>${btn(z, true)}</div><p class="all">Every massage below is full body too.</p>` +
+    list.innerHTML = `<div class="item best"><div><b>${esc(label(z))}</b><span>${esc(z.desc)}, our best seller</span><span class="m"><strong>${peso(z.price)}</strong> · ${duration(z.min)}</span></div>${btn(z, true)}</div><p class="all">Every massage below is full body too.</p>` +
       keys.map(k => { const [p, m] = k.split('|').map(Number); return `<div class="pg"><h3>${peso(p)} <small>${duration(m)}</small></h3>${rest.filter(s => s.price === p && s.min === m).map(s => line(s)).join('')}</div>`; }).join('');
   } else list.innerHTML = items.map(s => line(s, true)).join('');
   $('#cartlink').textContent = CART.length ? `Cart (${CART.length})` : 'Cart';
@@ -342,7 +337,7 @@ function renderMenu(msg) {
 }
 function renderCart(el) {
   if (!CART.length) { el.innerHTML = `<div class="step"><h1>Your cart is empty</h1><p class="sub">Add a massage, foot spa or nail service to start.</p><button class="btn full" data-sec="prices">See services</button></div>`; return; }
-  el.innerHTML = `<div class="step"><h1>Your cart</h1><div class="cart">` + cartItems().map(s => `<div class="line"><div><b>${esc(label(s))}</b><span>${subName(s) ? esc(subName(s)) + ', ' : ''}${duration(s.min)}</span></div><b>${peso(s.price)}</b><button data-rm="${s.id}" aria-label="Remove ${esc(label(s))}">×</button></div>`).join('') +
+  el.innerHTML = `<div class="step"><h1>Your cart</h1><div class="cart">` + cartItems().map(s => `<div class="line"><div><b>${esc(label(s))}</b><span>${subName(s) ? esc(subName(s)) + ' · ' : ''}${duration(s.min)}</span></div><b>${peso(s.price)}</b><button data-rm="${s.id}" aria-label="Remove ${esc(label(s))}">×</button></div>`).join('') +
     `<button class="more" data-sec="prices">+ Add another service</button></div>
     <div class="people"><span>How many people?<small>Everyone gets the same services</small></span><div><button data-g="-1" aria-label="One less person" ${B.guests === 1 ? 'disabled' : ''}>−</button><output aria-live="polite">${B.guests}</output><button data-g="1" aria-label="One more person" ${B.guests === MAX_GUESTS ? 'disabled' : ''}>+</button></div></div></div>`;
   el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { toggleItem(b.dataset.rm); renderStep(); });
@@ -367,7 +362,7 @@ function drawStep() {
   const el = $('#step');
   if (step === 1) { renderCart(el); $('#next').disabled = false; }
   if (step === 2) {
-    const now = new Date(); let html = '';
+    const now = spaNow(); let html = '';
     for (let i = 0; i < DAYS_AHEAD; i++) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), key = ymd(d);
       const top = i === 0 ? 'Today' : i === 1 ? 'Tmrw' : DN[d.getDay()];
@@ -435,7 +430,7 @@ async function loadTimes() {
 const MINUTE_STEP = 10; // customers can pick :00, :10, :20 …
 function openStarts(bookings, date) {
   const u = usage(bookings), min = chosenMin(), segs = segments(), out = [];
-  const now = new Date(), isToday = date === ymd(now), nowMin = now.getHours() * 60 + now.getMinutes() - 10; // allow the current slot so staff can book walk-ins
+  const now = spaNow(), isToday = date === ymd(now), nowMin = now.getHours() * 60 + now.getMinutes() - 10; // allow the current slot so staff can book walk-ins
   const last = lastCallMin(date);
   for (let t = firstMin(date); t + min <= closeMin(date); t += MINUTE_STEP) {
     if (isToday && t < nowMin) continue;
@@ -446,11 +441,11 @@ function openStarts(bookings, date) {
 }
 const hourLabel = h => (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM');
 function drawTimes() {
-  const slots = B.slots, hours = [];
+  const slots = B.slots, hours = [], now = spaNow(), isToday = B.date === ymd(now), nowMin = now.getHours() * 60 + now.getMinutes();
   for (let h = firstMin(B.date) / 60; h < CLOSE_HOUR; h++) {
     if (h * 60 + chosenMin() > closeMin(B.date) && !slots.some(t => Math.floor(t / 60) === h)) continue;
     if (h * 60 > lastCallMin(B.date)) continue;
-    if (B.date === ymd(new Date()) && h * 60 + 60 <= new Date().getHours() * 60 + new Date().getMinutes()) continue; // already past today
+    if (isToday && h * 60 + 60 <= nowMin) continue; // already past today
     hours.push({ h, open: slots.some(t => Math.floor(t / 60) === h) });
   }
   const any = slots.length > 0;
@@ -464,7 +459,7 @@ function drawTimes() {
       html += `<p style="margin:18px 0 8px">Minutes</p><div class="times" style="grid-template-columns:repeat(3,minmax(0,1fr))">`;
       for (let m = 0; m < 60; m += MINUTE_STEP) {
         const t = B.hour * 60 + m;
-        if (B.date === ymd(new Date()) && t < new Date().getHours() * 60 + new Date().getMinutes() - 10) continue; // already past
+        if (isToday && t < nowMin - 10) continue; // already past
         html += slots.includes(t) ? `<button class="opt" data-time="${t}" aria-pressed="${B.time === t}">${hm(t)}</button>` : `<button class="opt" disabled>${hm(t)}</button>`;
       }
       html += `</div>`;
@@ -508,7 +503,7 @@ function restore() {
   try {
     const s = JSON.parse(sessionStorage.getItem(KEEP)); if (!s || Date.now() - s.at > 3 * 3600e3) return;
     CART = s.cart.filter(id => ALL.some(x => x.id === id));
-    B = { ...newVisit(), guests: s.b.guests, name: s.b.name, phone: s.b.phone, note: s.b.note, id: s.b.id, key: s.b.key, date: s.b.date >= ymd(new Date()) ? s.b.date : null };
+    B = { ...newVisit(), guests: s.b.guests, name: s.b.name, phone: s.b.phone, note: s.b.note, id: s.b.id, key: s.b.key, date: s.b.date >= ymd(spaNow()) ? s.b.date : null };
   } catch {}
 }
 ['pagehide', 'visibilitychange', 'click', 'input'].forEach(t => addEventListener(t, keep));
@@ -584,6 +579,12 @@ $('#next').onclick = async () => {
     B.time = null; notice = 'Sorry, someone just took that time. Please pick another.';
     if (histOK) return history.back(); // back to the times, with the reason shown
     step = 3; renderStep(); setErr(notice); notice = ''; return;
+  }
+  if (!j.ok && (j.error === 'bad time' || j.error === 'bad date')) { // the page was left open too long, or the hours changed
+    B.time = null; if (j.error === 'bad date') B.date = null;
+    notice = `Sorry, that ${B.date ? 'time' : 'day'} can't be booked anymore. Please pick another.`;
+    if (histOK) return history.back();
+    step = B.date ? 3 : 2; renderStep(); setErr(notice); notice = ''; return;
   }
   if (!j.ok) return setErr('Something went wrong and your booking was not saved. Please try again, or call 0966 283 8949.');
   $('#d-when').innerHTML = `${dateLabel(B.date)}<br>${hm(B.time)}`;
