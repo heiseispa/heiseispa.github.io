@@ -18,13 +18,14 @@ const DAYS_AHEAD = 14;                    // how many days customers can book ah
 const CAPACITY = { bed: 6, seat: 6, staff: 9 }; // massage beds, foot spa seats, staff on duty
 
 // res: 'bed' = massage bed, 'seat' = foot spa / nail seat. min = minutes.
+// Names, inclusions and prices follow the spa's printed menus. The website shows name and desc exactly as written here.
 // Each package has a fixed length and price (no 1 hr / longer choice).
 const GROUPS = [
  { name: 'Best seller', items: [
   { id:'zhen', name:'Zhen Shin Seitai', desc:'Full body massage', min:60, price:499, res:'bed' } ]},
  { name: 'Regular', items: [
-  { id:'koshi', name:'Koshi Seitai', desc:'Full body massage, focus on back and hips', min:90, price:699, res:'bed' },
-  { id:'senaka', name:'Senaka Seitai', desc:'Full body massage, focus on back and shoulders', min:90, price:699, res:'bed' },
+  { id:'koshi', name:'Koshi Seitai', desc:'Full body massage, back and hips', min:90, price:699, res:'bed' },
+  { id:'senaka', name:'Senaka Seitai', desc:'Full body massage, back and shoulder', min:90, price:699, res:'bed' },
   { id:'ashite', name:'Ashi-te Reflex', desc:'Full body massage + hand and foot reflex', min:90, price:699, res:'bed' },
   { id:'ventoza', name:'Ventoza Seitai', desc:'Full body massage + ventosa', min:90, price:799, res:'bed' },
   { id:'kazan', name:'Kazan Hot Stone', desc:'Full body massage + volcanic hot stone', min:90, price:799, res:'bed' },
@@ -37,8 +38,8 @@ const GROUPS = [
   { id:'mimi', name:'Mimi Seitai', desc:'Full body massage + ear candling', min:90, price:799, res:'bed' } ]},
  { name: 'Japanese foot spa', items: [
   { id:'ftrad', name:'Traditional Foot Spa', desc:'Foot spa and scrub with pedicure', min:60, price:400, res:'seat' },
-  { id:'frelax', name:'Foot Spa Relaxation', desc:'Foot spa + manicure, pedicure + foot reflex + lemon', min:60, price:499, res:'seat' },
-  { id:'fult', name:'Ultimate Heisei Signature Foot Spa', desc:'Foot scrub + manicure / pedicure + foot reflex + lemon, with Kazan stone massage', min:60, price:699, res:'seat' } ]},
+  { id:'frelax', name:'Foot Spa Relaxation', desc:'Foot spa + manicure pedicure + foot reflex + lemon', min:60, price:499, res:'seat' },
+  { id:'fult', name:'Ultimate Heisei Signature Foot Spa', desc:'Foot scrub + manicure / pedicure + foot reflex + lemon with Kazan stone massage', min:60, price:699, res:'seat' } ]},
  { name: 'Basic nail care', items: [
   { id:'nbuff', name:'Nail Buff and Shine', desc:'', min:60, price:180, res:'seat' },
   { id:'ngel', name:'Gel Polish Application', desc:'', min:60, price:350, res:'seat' },
