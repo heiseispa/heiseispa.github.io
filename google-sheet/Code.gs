@@ -7,7 +7,7 @@
 // ====== SETTINGS (safe to edit) ======
 const OWNER_EMAIL = '';          // e.g. 'heiseispa@gmail.com'. Leave empty to skip email alerts.
 const TIMEZONE = 'Asia/Manila';
-const OPEN_HOUR = 13, CLOSE_HOUR = 24; // first start 1 PM; a service may run until midnight (last call is set on the website, config.js)
+const OPEN_HOUR = 13, CLOSE_HOUR = 24; // first start 1 PM; a service may run until midnight (last call and special days are set on the website, config.js)
 const CAPACITY = { bed: 6, seat: 6, staff: 9 };
 // Staff names for the Staff dropdown, e.g. ['Ana', 'Joy', 'Mae']. Leave empty to type names freely.
 const STAFF_NAMES = [];
@@ -30,7 +30,7 @@ function doGet(e) {
     const date = String(e.parameter.date || '');
     if (!realDate(date)) return json({ ok: false, error: 'bad date' });
     const t = turnstile();
-    return json({ ok: true, bookings: readDay(date), sitekey: t ? t.site : '' }); // the site key is public by design
+    return json({ ok: true, bookings: readDay(date), sitekey: t ? t.site : '', hours: true }); // the site key is public by design
   } catch (err) { return failed(err); }
 }
 
@@ -72,7 +72,7 @@ function saveBooking(b, staff) {
   const min = segs.reduce((t, x) => Math.max(t, x.off + x.min), 0);
   if (!realDate(b.date) || Math.abs(daysFromToday(b.date)) > 366) return { ok: false, error: 'bad date' };
   if (segs.some(x => !(x.res === 'bed' || x.res === 'seat') || !(x.off >= 0) || !(x.min >= 10))) return { ok: false, error: 'bad service' };
-  if (!(min >= 30 && min <= 360) || !(start >= OPEN_HOUR * 60) || start + min > CLOSE_HOUR * 60) return { ok: false, error: 'bad time' };
+  if (!(min >= 30 && min <= 360) || !(start >= 0) || start + min > CLOSE_HOUR * 60) return { ok: false, error: 'bad time' };
   const name = clean(b.name, 60), phone = phoneOf(b);
   if (!name) return { ok: false, error: 'bad contact' };
 
@@ -121,17 +121,18 @@ function checkGuestBooking(b) {
   let m = siteMenu(false);
   const ahead = realDate(b.date) ? daysFromToday(b.date) : -1;
   if (ahead < 0 || ahead > (m ? m.days : 14)) return { ok: false, error: 'bad date' };
-  if (start !== Math.floor(start) || start % 10 || !(start >= OPEN_HOUR * 60)) return { ok: false, error: 'bad time' };
+  if (start !== Math.floor(start) || start % 10 || !(start >= 0)) return { ok: false, error: 'bad time' };
   if (ahead === 0 && start < minutesNow() - 20) return { ok: false, error: 'bad time' };
-  if (!m) return null; // the menu has never been read (website unreachable): fall back to the basic checks in saveBooking
+  if (!m) return start < OPEN_HOUR * 60 ? { ok: false, error: 'bad time' } : null; // the menu has never been read (website unreachable): only the basic checks
 
-  const names = String(b.service || '').split(' + '), find = menu => names.map(n => menu.items[n]);
-  const lastCall = menu => (menu.special[b.date] != null ? menu.special[b.date] : menu.last) * 60;
+  const names = String(b.service || '').split(' + '), find = menu => names.map(n => Object.prototype.hasOwnProperty.call(menu.items, n) ? menu.items[n] : null); // only names really on the menu
+  const on = (days, usual) => (days && days[b.date] != null ? days[b.date] : usual) * 60; // that day's own hour, or the usual one
+  const outside = (menu, list) => start < on(menu.open, OPEN_HOUR) || start > on(menu.special, menu.last) || start + list.reduce((t, x) => t + (x ? x[0] : 0), 0) > on(menu.close, CLOSE_HOUR);
   const total = list => list.reduce((t, x) => t + x[1], 0);
   let items = find(m);
-  if (items.some(x => !x) || total(items) !== Number(b.price) || start > lastCall(m)) { m = siteMenu(true) || m; items = find(m); } // the website may have just changed
+  if (items.some(x => !x) || total(items) !== Number(b.price) || outside(m, items)) { m = siteMenu(true) || m; items = find(m); } // the website may have just changed
   if (items.some(x => !x) || names.some((n, i) => names.indexOf(n) !== i)) return { ok: false, error: 'bad service' };
-  if (start > lastCall(m)) return { ok: false, error: 'bad time' };
+  if (outside(m, items)) return { ok: false, error: 'bad time' };
   // massages and extras use a bed first, then foot spa / nails use a seat (same as the website)
   const bed = items.filter(x => x[2] === 'bed').reduce((t, x) => t + x[0], 0), seat = items.filter(x => x[2] === 'seat').reduce((t, x) => t + x[0], 0);
   b.segs = [].concat(bed ? [{ res: 'bed', off: 0, min: bed }] : [], seat ? [{ res: 'seat', off: bed, min: seat }] : []);
@@ -140,7 +141,7 @@ function checkGuestBooking(b) {
 }
 
 /**
- * Services, prices and last call from config.js on the website, so they are only ever edited in one place.
+ * Services, prices, last call and special days from config.js on the website, so they are only ever edited in one place.
  * The text is read piece by piece and never run as code. Kept for 10 minutes, and the last good copy is used if the website can't be reached.
  */
 function siteMenu(fresh) {
@@ -157,14 +158,18 @@ function siteMenu(fresh) {
   return m;
 }
 function parseMenu(text) {
-  const items = {}, special = {}, re = /\{\s*id:\s*'[^']*',\s*name:\s*'([^']+)'.*?\bmin:\s*(\d+),\s*price:\s*(\d+),\s*res:\s*'(bed|seat)'/g;
+  const items = {}, re = /\{\s*id:\s*'[^']*',\s*name:\s*'([^']+)'.*?\bmin:\s*(\d+),\s*price:\s*(\d+),\s*res:\s*'(bed|seat)'/g;
   let x;
   while ((x = re.exec(text))) items[x[1]] = [Number(x[2]), Number(x[3]), x[4]];
   const num = k => { const f = text.match(new RegExp('^const ' + k + '\\s*=\\s*(\\d+)', 'm')); return f ? Number(f[1]) : null; };
-  const line = (text.match(/^const LAST_CALL\s*=\s*\{(.*?)\}/m) || ['', ''])[1], day = /'(\d{4}-\d{2}-\d{2})'\s*:\s*(\d+)/g;
-  while ((x = day.exec(line))) special[x[1]] = Number(x[2]);
+  const dates = k => {   // { '2026-12-31': 17, ... } written on one line
+    const line = (text.match(new RegExp('^const ' + k + '\\s*=\\s*\\{(.*?)\\}', 'm')) || ['', ''])[1], day = /'(\d{4}-\d{2}-\d{2})'\s*:\s*(\d+)/g, out = {};
+    let d;
+    while ((d = day.exec(line))) out[d[1]] = Number(d[2]);
+    return out;
+  };
   const last = num('LAST_CALL_HOUR'), days = num('DAYS_AHEAD');
-  return Object.keys(items).length && last && days ? { items, special, last, days } : null;
+  return Object.keys(items).length && last && days ? { items, special: dates('LAST_CALL'), open: dates('OPEN_AT'), close: dates('CLOSE_AT'), last, days } : null;
 }
 
 /** The two Turnstile keys, or null while the check is off (it needs both). */

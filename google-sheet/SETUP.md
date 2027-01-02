@@ -60,7 +60,7 @@ The check is on only while both keys are there. To turn it off, delete either on
 - The Overview tab still works for archived days: type the date and it reads from Daily totals.
 
 ## Limits the website follows
-6 massage beds, 6 foot spa / nail seats, 9 staff at the same time. Bookings start from 1 PM, last call (latest start) 7 PM, up to 14 days ahead. Holiday last calls go in `LAST_CALL` in config.js.
+6 massage beds, 6 foot spa / nail seats, 9 staff at the same time. Bookings start from 1 PM, last call (latest start) 7 PM, up to 14 days ahead. Holidays go in `LAST_CALL` (0 = closed), `OPEN_AT` and `CLOSE_AT` in config.js.
 The script reads services, prices and last call from the website's config.js and checks every online booking against them, so a price is changed in one place only.
 One mobile number can make 3 online bookings a day, and the website takes 40 a day in total (`MAX_PER_PHONE` and `MAX_ONLINE` in `Code.gs`). Staff are not limited.
 To change beds, seats, staff or opening time, edit the settings at the top of both `config.js` and `Code.gs` (or ask Claude).
